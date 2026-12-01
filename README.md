@@ -4,7 +4,7 @@
 
 ## English
 
-A portable Claude Code workflow toolkit with **20 on-demand skills, 3 references, 1 read-only verifier agent, 1 keyword prompt hook, optional collaboration rules, and an optional request-recovery gateway**.
+A portable Claude Code workflow toolkit with **20 on-demand skills, 4 references, 1 read-only verifier agent, 1 keyword prompt hook, optional collaboration rules, and an optional request-recovery gateway**.
 
 Related toolkits: [Qoder-Optimization](https://github.com/liushikuan63/Qoder-Optimization) · [DSH-Optimization](https://github.com/liushikuan63/DSH-Optimization) · [Codex-Optimization](https://github.com/liushikuan63/Codex-Optimization). Each targets a different host; their rules, hooks, skills, and runtime behavior are not interchangeable.
 
@@ -14,16 +14,19 @@ This is not a backup of a user's entire configuration or a cross-client plugin. 
 
 | Version | Date | Highlights | Downloads |
 | --- | --- | --- | --- |
-| **v0.0.1 (current)** | 2026-11-28 | Initial package: 20 skills, an opt-in recovery gateway, and a guarded installer with deterministic asset manifests. | [ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.zip) · [tar.gz](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.tar.gz) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.1) |
+| **v0.0.2 (current)** | 2026-12-02 | Refresh six workflow skills, add upgrade/release evidence guidance, and correct reference and installation metadata. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.2) |
+| v0.0.1 | 2026-11-28 | Initial package: 20 skills, an opt-in recovery gateway, and a guarded installer with deterministic asset manifests. | [ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.zip) · [tar.gz](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.tar.gz) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.1) |
 
-[Browse all version tags](https://github.com/liushikuan63/ClaudeCode-Optimization/tags) for current and historical source snapshots. **To download from the tags page**, select the ZIP or tar.gz archive link beside the desired tag, or open the tag and use GitHub's source archive downloads. For a direct archive URL, replace `v0.0.1` in the links above with the exact tag name. GitHub generates this tags page, so its tag list itself cannot host custom per-version instructions; the [v0.0.1 Release page](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.1) now provides bilingual version notes and download guidance. Only `v0.0.1` is published today, and each future tagged version should be added to this table. After extracting, run `node scripts/validate.mjs` and `npm test` from the package directory before installation. The Release page provides GitHub-generated source archives only; there is no separately built binary or archive-level `.sha256` attachment. The catalog hashes the managed files inside the package.
+For v0.0.2, download both the sharing ZIP and its separate `.sha256` attachment from the Release page. Compare `Get-FileHash .\ClaudeCode-Optimization-v0.0.2.zip -Algorithm SHA256` with the downloaded checksum before extracting, then run `node scripts/validate.mjs` and `npm test` from the extracted package directory. The catalog separately hashes the managed files inside the package.
+
+[Browse all version tags](https://github.com/liushikuan63/ClaudeCode-Optimization/tags) for historical source snapshots; select the ZIP or tar.gz link beside a tag. GitHub-generated source archives are separate from the verified sharing ZIP. v0.0.1 retains its original source-only downloads; the new release does not replace its tag or assets.
 
 ### Asset manifests
 
 - [INDEX.md](INDEX.md) is the entry point; [catalog.json](catalog.json) records the path, category, installation mode, byte size, and SHA-256 of each managed source file; [skills-manifest.json](skills-manifest.json) lists the on-demand skills and their files.
 - `scripts/asset-manifest.mjs` deterministically generates the manifests from the allowlist in `scripts/kit.mjs`. After changing package assets, run `npm run assets:write`, then `npm run validate`; `npm test` includes a stale-manifest regression test.
 - The manifests do not hash themselves. The package validator includes both manifests in the overall package fingerprint. Installation modes distinguish default, explicitly optional, repository-only, and test-only files.
-- The v0.0.1 Release page provides bilingual notes and GitHub-generated source archives; no separately built binary package or archive SHA-256 attachment is provided, and no remote CI is configured. A source archive is not an independently built and accepted release artifact.
+- v0.0.2 adds a frozen sharing ZIP and archive SHA-256 attachment; release notes record source identity and verification coverage. No binary or remote CI is provided. v0.0.1 remains source-archive-only.
 
 ### Compatibility
 
@@ -47,7 +50,7 @@ node .\scripts\validate.mjs
 npm test
 ```
 
-`npm run validate` checks the 42-file package allowlist, metadata for 20 skills, 5 local references, routing, verifier-tool boundaries, common credential patterns, source-machine paths, and manifest freshness. It does not run the gateway. This scan cannot prove that no secret exists; review all files before sharing.
+`npm run validate` checks the 43-file package allowlist, metadata for 20 skills, 7 local references, routing, verifier-tool boundaries, common credential patterns, source-machine paths, and manifest freshness. It does not run the gateway. This scan cannot prove that no secret exists; review all files before sharing.
 
 #### 2. Preview without writing
 
@@ -158,7 +161,7 @@ Permission denial and interruption are deterministic fault injections; they do n
 
 ### Repository layout
 
-- `payload/skills/`: 20 skills and 3 browser references.
+- `payload/skills/`: 20 skills, 3 browser references, and 1 upgrade/release evidence reference.
 - `payload/extensions/request-recovery/`: optional local gateway and guide, not installed by default; offline gateway tests are not installed into user configuration.
 - `payload/agents/`: read-only verifier agent.
 - `payload/hooks/`: portable router and its tests; tests are not installed.
@@ -171,7 +174,7 @@ This repository does not include an open-source license; public visibility does 
 
 ## 简体中文
 
-可迁移的 Claude Code 工程协作能力包：**20 个按需技能、3 篇参考、1 个只读复核代理、1 个关键词提示 hook、可选协作规则，以及一个可选的请求恢复网关**。
+可迁移的 Claude Code 工程协作能力包：**20 个按需技能、4 篇参考、1 个只读复核代理、1 个关键词提示 hook、可选协作规则，以及一个可选的请求恢复网关**。
 
 相关分享包：[Qoder-Optimization](https://github.com/liushikuan63/Qoder-Optimization) · [DSH-Optimization](https://github.com/liushikuan63/DSH-Optimization) · [Codex-Optimization](https://github.com/liushikuan63/Codex-Optimization)。这些仓库面向不同宿主，规则、hook、技能和运行时能力不可直接互换。
 
@@ -181,16 +184,19 @@ This repository does not include an open-source license; public visibility does 
 
 | 版本 | 日期 | 主要内容 | 下载 |
 | --- | --- | --- | --- |
-| **v0.0.1（当前）** | 2026-11-28 | 首个分享包：20 个技能、可选请求恢复网关，以及带确定性资产清单的防护型安装器。 | [ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.zip) · [tar.gz](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.tar.gz) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.1) |
+| **v0.0.2（当前）** | 2026-12-02 | 更新 6 个工作流技能，补齐升级/发布证据参考，并修正引用清单和安装模式元数据。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.2) |
+| v0.0.1 | 2026-11-28 | 首个分享包：20 个技能、可选请求恢复网关，以及带确定性资产清单的防护型安装器。 | [ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.zip) · [tar.gz](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.tar.gz) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.1) |
 
-[浏览全部版本标签](https://github.com/liushikuan63/ClaudeCode-Optimization/tags)可查看当前及历史源码快照。**在标签页下载**：选择目标标签旁的 ZIP 或 tar.gz 归档链接，也可以打开标签后选择 GitHub 提供的源码归档下载。直接构造归档链接时，把上方链接中的 `v0.0.1` 替换为目标标签名即可。GitHub 的标签页由平台生成，标签列表本身不能添加自定义逐版本说明；[v0.0.1 发布页](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.1)现已提供双语版本说明和下载指引。目前仅发布了 `v0.0.1`；后续每个带标签的版本都应加入此表。下载并解压后，按“安装”章节先运行 `node scripts/validate.mjs` 与 `npm test`。发布页提供的是 GitHub 自动生成的源码归档；没有单独构建的二进制包或归档级 `.sha256` 附件。清单中的 SHA-256 用于校验包内受管文件。
+v0.0.2 请从发布页同时下载分享 ZIP 和独立的 `.sha256` 附件。解压前运行 `Get-FileHash .\ClaudeCode-Optimization-v0.0.2.zip -Algorithm SHA256`，与下载的校验文件比较；解压后先运行 `node scripts/validate.mjs` 与 `npm test`，再按“安装”章节操作。资产清单另行校验包内受管文件。
+
+[浏览全部版本标签](https://github.com/liushikuan63/ClaudeCode-Optimization/tags)可查看历史源码快照，在标签旁选择 ZIP 或 tar.gz 下载。GitHub 自动生成的源码归档与验收过的分享 ZIP 是不同下载物。v0.0.1 保留原来的纯源码下载；本次不移动旧标签或覆盖旧资产。
 
 ## 清单与资产管理
 
 - [INDEX.md](INDEX.md) 是入口索引；[catalog.json](catalog.json) 为所有受管源文件记录路径、类型、安装模式、字节数和 SHA-256；[skills-manifest.json](skills-manifest.json) 独立列出按需技能及其文件。
 - 清单由 `scripts/asset-manifest.mjs` 从 `scripts/kit.mjs` 的白名单确定性生成。新增、删除或变更包资产后，运行 `npm run assets:write` 更新，再运行 `npm run validate` 检查清单、引用和整体包指纹；`npm test` 含陈旧清单拒绝回归。
 - 清单不自引用自身哈希；包校验器会把两个清单也纳入整体内容指纹。清单中的安装模式区分默认复制、显式可选、仓库维护和仅测试资产。
-- v0.0.1 发布页提供双语说明和 GitHub 自动生成的源码归档；没有单独构建的二进制包或归档 SHA-256 附件，仓库也未配置远程 CI。源码归档不等同于经过独立构建验收的发布资产。
+- v0.0.2 新增冻结的分享 ZIP 与归档级 SHA-256 附件；发布说明记录源码身份与验收范围。不提供二进制程序，也未配置远程 CI；v0.0.1 仍仅提供源码归档。
 
 ## 环境与兼容性
 
@@ -214,7 +220,7 @@ node .\scripts\validate.mjs
 npm test
 ```
 
-- `npm run validate`：校验 42 个包文件白名单、20 个技能的元数据、5 条本地引用、路由清单、代理工具边界、常见凭据格式和源机器路径，并检查机器可读清单是否过期。不会运行网关。该扫描不是“绝无秘密”的证明，分享前仍应审查全部文件。
+- `npm run validate`：校验 43 个包文件白名单、20 个技能的元数据、7 条本地引用、路由清单、代理工具边界、常见凭据格式和源机器路径，并检查机器可读清单是否过期。不会运行网关。该扫描不是“绝无秘密”的证明，分享前仍应审查全部文件。
 
 ### 2. 只读预演
 
@@ -325,7 +331,7 @@ Hook 测试覆盖 17 组路由正反例；离线网关测试覆盖 41 个场景�
 
 ## 目录
 
-- `payload/skills/`：20 个技能与 3 篇浏览器参考。
+- `payload/skills/`：20 个技能、3 篇浏览器参考与 1 篇升级/发布证据参考。
 - `payload/extensions/request-recovery/`：默认不安装的可选本地网关与使用说明；离线网关测试不安装到用户配置。
 - `payload/agents/`：只读复核代理。
 - `payload/hooks/`：可迁移路由与原有测试；测试脚本不安装到用户配置。

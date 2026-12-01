@@ -16,6 +16,7 @@ export const PAYLOAD_FILES = [
   ...SKILLS.map(name => `skills/${name}/SKILL.md`),
   ...['affected-routes-and-viewports', 'spa-startup-triage', 'motion-and-theme']
     .map(name => `skills/browser-e2e/references/${name}.md`),
+  'skills/development-delivery/references/upgrade-and-release-evidence.md',
   'agents/runtime-truth-verifier.md',
   'hooks/local-habits.mjs',
 ];
@@ -130,7 +131,7 @@ function assetInstallMode(relative) {
   if (assetCategory(relative) === 'test') return 'test-only';
   if (relative.startsWith('payload/extensions/')) return 'optional: --with-recovery';
   if (relative === 'rules/CLAUDE.md') return 'optional: --with-rules';
-  if (assetCategory(relative) === 'tool' || assetCategory(relative) === 'documentation' || relative.endsWith('.json')) return 'repository-only';
+  if (['tool', 'documentation', 'metadata'].includes(assetCategory(relative))) return 'repository-only';
   return 'default';
 }
 
@@ -178,14 +179,7 @@ export function buildAssetManifests(root = KIT_ROOT, sourceFiles = null) {
       tier: 'on-demand',
       install: 'copy-skill',
       route: name,
-      files: [
-        `payload/skills/${name}/SKILL.md`,
-        ...(name === 'browser-e2e' ? [
-          'payload/skills/browser-e2e/references/affected-routes-and-viewports.md',
-          'payload/skills/browser-e2e/references/spa-startup-triage.md',
-          'payload/skills/browser-e2e/references/motion-and-theme.md',
-        ] : []),
-      ],
+      files: PACKAGE_FILES.filter(file => file.startsWith(`payload/skills/${name}/`)),
     })),
   };
   return { catalog, skillsManifest };
@@ -246,5 +240,10 @@ export function validateKit(root = KIT_ROOT) {
     catch { throw new Error(`Invalid generated manifest: ${relative}`); }
     if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error(`Stale asset manifest: ${relative}`);
   }
-  return { files, summary: { packageFiles: names.length, skills: SKILLS.length, skillMarkdownFiles: 23, localReferences: references } };
+  return { files, summary: {
+    packageFiles: names.length,
+    skills: SKILLS.length,
+    skillMarkdownFiles: names.filter(name => name.startsWith('payload/skills/') && name.endsWith('.md')).length,
+    localReferences: references,
+  } };
 }

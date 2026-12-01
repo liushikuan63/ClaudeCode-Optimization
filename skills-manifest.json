@@ -1,6 +1,6 @@
 {
   "package_name": "claude-code-optimization",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "generated": "deterministic-from-package-bytes",
   "skills": [
     {
@@ -110,8 +110,8 @@
       "files": [
         "payload/skills/browser-e2e/SKILL.md",
         "payload/skills/browser-e2e/references/affected-routes-and-viewports.md",
-        "payload/skills/browser-e2e/references/spa-startup-triage.md",
-        "payload/skills/browser-e2e/references/motion-and-theme.md"
+        "payload/skills/browser-e2e/references/motion-and-theme.md",
+        "payload/skills/browser-e2e/references/spa-startup-triage.md"
       ]
     },
     {
@@ -138,7 +138,8 @@
       "install": "copy-skill",
       "route": "development-delivery",
       "files": [
-        "payload/skills/development-delivery/SKILL.md"
+        "payload/skills/development-delivery/SKILL.md",
+        "payload/skills/development-delivery/references/upgrade-and-release-evidence.md"
       ]
     },
     {

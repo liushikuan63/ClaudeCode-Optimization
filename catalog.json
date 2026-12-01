@@ -2,14 +2,14 @@
   "schema": "cc-optimization/catalog/v1",
   "package": {
     "name": "claude-code-optimization",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "repository": "https://github.com/liushikuan63/ClaudeCode-Optimization.git"
   },
   "generated": "deterministic-from-package-bytes",
   "counts": {
-    "managedFiles": 40,
+    "managedFiles": 41,
     "skills": 20,
-    "references": 3,
+    "references": 4,
     "optional": 3,
     "tests": 3
   },
@@ -17,14 +17,14 @@
     {
       "path": ".gitattributes",
       "category": "metadata",
-      "install": "default",
+      "install": "repository-only",
       "bytes": 19,
       "sha256": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c"
     },
     {
       "path": ".gitignore",
       "category": "metadata",
-      "install": "default",
+      "install": "repository-only",
       "bytes": 111,
       "sha256": "5a3c47907adff5390ecda95ad5c0994a582724cc76e592b6687f63ecc22051a5"
     },
@@ -39,15 +39,15 @@
       "path": "README.md",
       "category": "documentation",
       "install": "repository-only",
-      "bytes": 26539,
-      "sha256": "8ec45c409334f32f449035f31dca5e1886eda32c1954a420d22b17bd32b203bf"
+      "bytes": 26907,
+      "sha256": "719734348f4f613c866c29196ead26d240ad9054d58ac537d2746e108e3c3954"
     },
     {
       "path": "package.json",
       "category": "metadata",
       "install": "repository-only",
       "bytes": 820,
-      "sha256": "053e1765ea2fb8228ae5fce5e8333fb48cbe6115f0b899be91ae67fa47df70d3"
+      "sha256": "63f3ade5c53d19fe0480c9602789ec6419397abbb3e26a2df4577d1731545234"
     },
     {
       "path": "payload/agents/runtime-truth-verifier.md",
@@ -102,15 +102,15 @@
       "path": "payload/skills/backup-retention/SKILL.md",
       "category": "skill",
       "install": "default",
-      "bytes": 2257,
-      "sha256": "38dd2a352fe82886cf7456007b479a54a21e82bb3a8ad2b42c1ef5627f5798fe"
+      "bytes": 2668,
+      "sha256": "d2b039dc54dcf84836e78d504e8d21970ad7169f51db5acb2c680546d57b38d2"
     },
     {
       "path": "payload/skills/browser-e2e/SKILL.md",
       "category": "skill",
       "install": "default",
-      "bytes": 1426,
-      "sha256": "fdcc096297625d53357f93a59e0c86d718d1e34fccd31f4f4ca6afe2da5de7a3"
+      "bytes": 3093,
+      "sha256": "7516f9bd6870f2d9426e3dfc5b22d9a44e9f11a71f06305965f1e31e6be45346"
     },
     {
       "path": "payload/skills/browser-e2e/references/affected-routes-and-viewports.md",
@@ -137,8 +137,8 @@
       "path": "payload/skills/capability-maintenance/SKILL.md",
       "category": "skill",
       "install": "default",
-      "bytes": 2207,
-      "sha256": "7d871cd63346e0bc663718d899a5c61e12e90d7d3a06140335ca89b0e4f4643b"
+      "bytes": 3081,
+      "sha256": "44d7fde8fe3125e1123518c77bf8e93d5aca0c6995d65ef4e289af118b3bf1b8"
     },
     {
       "path": "payload/skills/continuation-audit/SKILL.md",
@@ -158,8 +158,15 @@
       "path": "payload/skills/development-delivery/SKILL.md",
       "category": "skill",
       "install": "default",
-      "bytes": 1549,
-      "sha256": "9b08547441161cabef4342e60b6b8f5b548d78b398334a216a180a41dcb157ed"
+      "bytes": 2957,
+      "sha256": "dc9a508b53c5d11f9965b020b65a88c608a47dd2f608eb9af15454f81f00978c"
+    },
+    {
+      "path": "payload/skills/development-delivery/references/upgrade-and-release-evidence.md",
+      "category": "reference",
+      "install": "default",
+      "bytes": 4121,
+      "sha256": "752d27941d9bd74ba4e041aea0cf4ed5d82ba75f5cc0741799c96647975031b1"
     },
     {
       "path": "payload/skills/docs-workflow/SKILL.md",
@@ -179,8 +186,8 @@
       "path": "payload/skills/github-ci-evidence/SKILL.md",
       "category": "skill",
       "install": "default",
-      "bytes": 1065,
-      "sha256": "c7479f3782d88ebe3bf7e04f9b505e4471a21fd99802755b67ecf1999280ac76"
+      "bytes": 2102,
+      "sha256": "bb42a13850eefd960295689963f6a6ddb2fc7b1b37950854d44f000a5757445b"
     },
     {
       "path": "payload/skills/parallel-work/SKILL.md",
@@ -207,8 +214,8 @@
       "path": "payload/skills/request-recovery/SKILL.md",
       "category": "skill",
       "install": "default",
-      "bytes": 2964,
-      "sha256": "62650a37426ad685a810383e60b310500673f7b50f568d95a66d1148162ebe46"
+      "bytes": 3939,
+      "sha256": "903ffc979b175b6d362ce6ecc9cb7c70f91915ee1c89e564681f3558e253bab8"
     },
     {
       "path": "payload/skills/rust-engineering/SKILL.md",
@@ -277,8 +284,8 @@
       "path": "scripts/kit.mjs",
       "category": "tool",
       "install": "repository-only",
-      "bytes": 11738,
-      "sha256": "b3118bb0a87ab1d2647ca5261b8dcc6e1b683a572f733678f906f2ba2fa24023"
+      "bytes": 11614,
+      "sha256": "efebabba7454cb45e5c6135b1fe6fc5a1d92464b44a14e542176d8e5c7c55fc1"
     },
     {
       "path": "scripts/validate.mjs",
@@ -291,8 +298,8 @@
       "path": "tests/install.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 22591,
-      "sha256": "988a975d98febc009367e33ef463048691c9478e82de6e08881e7878c08a499e"
+      "bytes": 23407,
+      "sha256": "75d10ec147abd1a6cdad6a50545dcd7606f9669ee7441a15cdb2cc536adb29ab"
     }
   ],
   "statusLegend": {

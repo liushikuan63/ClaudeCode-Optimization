@@ -54,21 +54,35 @@ function copyKit(target) {
   }
 }
 
-test('package allowlist, frontmatter, routes and all five local references validate', () => {
-  assert.deepEqual(validateKit().summary, { packageFiles: 42, skills: 20, skillMarkdownFiles: 23, localReferences: 5 });
+test('package allowlist, frontmatter, routes and all seven local references validate', () => {
+  assert.deepEqual(validateKit().summary, { packageFiles: 43, skills: 20, skillMarkdownFiles: 24, localReferences: 7 });
 });
 
 test('asset manifests enumerate hashed install and repository assets', () => {
   const { catalog, skillsManifest } = buildAssetManifests();
-  assert.equal(catalog.counts.managedFiles, 40);
+  assert.equal(catalog.counts.managedFiles, 41);
   assert.equal(catalog.counts.skills, 20);
-  assert.equal(catalog.counts.references, 3);
+  assert.equal(catalog.counts.references, 4);
   assert.equal(catalog.counts.optional, 3);
   assert.equal(catalog.counts.tests, 3);
   assert.deepEqual(catalog.entries.map(entry => entry.path), PACKAGE_FILES.filter(name => !ASSET_MANIFEST_FILES.includes(name)));
   assert.ok(catalog.entries.every(entry => Number.isInteger(entry.bytes) && /^[a-f0-9]{64}$/.test(entry.sha256)));
+  for (const name of ['.gitignore', '.gitattributes']) {
+    assert.equal(catalog.entries.find(entry => entry.path === name).install, 'repository-only');
+  }
   assert.equal(skillsManifest.skills.length, 20);
   assert.ok(skillsManifest.skills.every(skill => skill.tier === 'on-demand' && skill.install === 'copy-skill'));
+  assert.deepEqual(skillsManifest.skills.find(skill => skill.name === 'development-delivery').files, [
+    'payload/skills/development-delivery/SKILL.md',
+    'payload/skills/development-delivery/references/upgrade-and-release-evidence.md',
+  ]);
+});
+
+test('missing upgrade and release evidence reference is rejected', t => {
+  const { root } = fixture(t);
+  copyKit(root);
+  fs.unlinkSync(path.join(root, 'payload/skills/development-delivery/references/upgrade-and-release-evidence.md'));
+  assert.throws(() => validateKit(root), /Package allowlist mismatch; missing: payload\/skills\/development-delivery\/references\/upgrade-and-release-evidence\.md;/);
 });
 
 test('stale generated catalog is rejected', t => {

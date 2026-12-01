@@ -1,6 +1,6 @@
 ---
 name: request-recovery
-description: Recover work safely after provider turn/context limits, transient request failures, incomplete streams, or interrupted parallel tasks.
+description: Recover work safely after host Server error/Try again, provider turn/context limits, transient request failures, incomplete streams, or interrupted parallel tasks.
 ---
 
 # 请求与任务异常恢复
@@ -15,3 +15,11 @@ description: Recover work safely after provider turn/context limits, transient r
 - 日志不得包含提示正文、认证头、API key、工具参数或摘要正文。不要把会话历史转发给配置之外的上游；摘要和检查点也可能含敏感信息，应限定本地权限与保留。
 - 可选恢复网关只在用户选择安装并配置时使用。确认上游为预期的本机代理、绑定仅回环地址、检查端口冲突；不要自动改供应商/模型/密钥配置、启动后台服务或声称宿主已接线。历史摘要会发给同一上游模型并产生额外请求；先告知隐私与费用影响。
 - 用户主动取消、停止会话或撤回授权时立即停止恢复尝试。保留已证实进度，标注未完成项；不得自行续跑已停止的会话。
+
+## 宿主 Server error / Try again
+
+- 先区分传输失败、宿主轮次失败与任务本身失败。出现重试按钮不证明此前工具未执行；从当前会话和任务记录核对已完成、未验证与未知副作用，只补缺失部分。
+- 优先使用当前宿主受支持的原会话重试或续接入口；先只读核对运行状态、检查点和现有接管者，不并发恢复同一任务。
+- 仅在确认原会话无法安全恢复时，才在原任务目录创建带最小上下文的恢复会话。新会话不等于原会话已恢复；缺少受支持入口时明确报告阻塞，不调用未公开的私有接口绕过。
+- 认证或权限拒绝不得换通道、改凭据或借其他会话绕过；同一目标连续三次认证失败即停止并报告。
+- 保留首次故障和本轮证据，但不在发布包、公开日志或汇报中附带私有会话标识、恢复端点、会话正文或机器配置。
