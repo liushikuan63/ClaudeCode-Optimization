@@ -2,7 +2,7 @@
   "schema": "cc-optimization/catalog/v1",
   "package": {
     "name": "claude-code-optimization",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "repository": "https://github.com/liushikuan63/ClaudeCode-Optimization.git"
   },
   "generated": "deterministic-from-package-bytes",
@@ -39,15 +39,15 @@
       "path": "README.md",
       "category": "documentation",
       "install": "repository-only",
-      "bytes": 26907,
-      "sha256": "719734348f4f613c866c29196ead26d240ad9054d58ac537d2746e108e3c3954"
+      "bytes": 28307,
+      "sha256": "9eae6d303ef9b3210b1436730423063a31778070457b87e232f7fd041456685c"
     },
     {
       "path": "package.json",
       "category": "metadata",
       "install": "repository-only",
       "bytes": 820,
-      "sha256": "63f3ade5c53d19fe0480c9602789ec6419397abbb3e26a2df4577d1731545234"
+      "sha256": "357c985296bee33094a8cb3624144df805e7edefe3c6499fdd63ef40e7025708"
     },
     {
       "path": "payload/agents/runtime-truth-verifier.md",
@@ -242,8 +242,8 @@
       "path": "payload/skills/verify-before-claim/SKILL.md",
       "category": "skill",
       "install": "default",
-      "bytes": 2733,
-      "sha256": "3cb970e2929d13d0dd29019bb6a35c1c5293820dba57e57fded495e7211e2b3a"
+      "bytes": 3808,
+      "sha256": "539613a7b3cd652c526c511298c89f93600d31fe1ac20068b1502c777dd677b6"
     },
     {
       "path": "payload/skills/visual-detail/SKILL.md",
