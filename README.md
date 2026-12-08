@@ -14,11 +14,12 @@ This is not a backup of a user's entire configuration or a cross-client plugin. 
 
 | Version | Date | Highlights | Downloads |
 | --- | --- | --- | --- |
-| **v0.0.3 (current)** | 2026-12-08 | Trace changes through affected user journeys, check existing feature maps, and re-verify confirmed corrections with explicit clean/updated/blocked outcomes. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.3) |
+| **v0.0.4 (current)** | 2026-12-08 | Preserve selected existing skill directories or payload files during installation with repeatable `--preserve-skill` and `--preserve-file`; add Node 22 CI checks on Windows and Ubuntu. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.4) |
+| v0.0.3 | 2026-12-08 | Trace changes through affected user journeys, check existing feature maps, and re-verify confirmed corrections with explicit clean/updated/blocked outcomes. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.3) |
 | v0.0.2 | 2026-12-02 | Refresh six workflow skills, add upgrade/release evidence guidance, and correct reference and installation metadata. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.2) |
 | v0.0.1 | 2026-11-28 | Initial package: 20 skills, an opt-in recovery gateway, and a guarded installer with deterministic asset manifests. | [ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.zip) · [tar.gz](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.tar.gz) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.1) |
 
-For v0.0.3, download both the sharing ZIP and its separate `.sha256` attachment from the Release page. Compare `Get-FileHash .\ClaudeCode-Optimization-v0.0.3.zip -Algorithm SHA256` with the downloaded checksum before extracting, then run `node scripts/validate.mjs` and `npm test` from the extracted package directory. The catalog separately hashes the managed files inside the package.
+For v0.0.4, download both the sharing ZIP and its separate `.sha256` attachment from the Release page. Compare `Get-FileHash .\ClaudeCode-Optimization-v0.0.4.zip -Algorithm SHA256` with the downloaded checksum before extracting, then run `node scripts/validate.mjs` and `npm test` from the extracted package directory. The catalog separately hashes the managed files inside the package.
 
 [Browse all version tags](https://github.com/liushikuan63/ClaudeCode-Optimization/tags) for source snapshots; select the ZIP or tar.gz link beside a tag. GitHub-generated source archives are separate from the verified sharing ZIP. Existing releases retain their original tags and assets.
 
@@ -27,7 +28,8 @@ For v0.0.3, download both the sharing ZIP and its separate `.sha256` attachment 
 - [INDEX.md](INDEX.md) is the entry point; [catalog.json](catalog.json) records the path, category, installation mode, byte size, and SHA-256 of each managed source file; [skills-manifest.json](skills-manifest.json) lists the on-demand skills and their files.
 - `scripts/asset-manifest.mjs` deterministically generates the manifests from the allowlist in `scripts/kit.mjs`. After changing package assets, run `npm run assets:write`, then `npm run validate`; `npm test` includes a stale-manifest regression test.
 - The manifests do not hash themselves. The package validator includes both manifests in the overall package fingerprint. Installation modes distinguish default, explicitly optional, repository-only, and test-only files.
-- v0.0.3 updates `verify-before-claim` with change-scoped journey coverage, existing-map drift checks, re-verification after confirmed corrections, and explicit result states. Its sharing ZIP and archive SHA-256 are attached to the release. No binary or remote CI is provided.
+- v0.0.4 adds repeatable `--preserve-skill <name>` and `--preserve-file <package-path>` options for existing packaged targets, plus a Node 22 GitHub Actions check on Windows and Ubuntu. Selected skill directories retain all contents. A selected file must be an existing regular file named by the package payload allowlist. Other payload and settings-hook entries follow the normal install path.
+- v0.0.3 updated `verify-before-claim` with change-scoped journey coverage, existing-map drift checks, re-verification after confirmed corrections, and explicit result states. Its sharing ZIP and archive SHA-256 are attached to the release. The repository had no remote CI at v0.0.3.
 - v0.0.2 added a frozen sharing ZIP and archive SHA-256 attachment; release notes record source identity and verification coverage. v0.0.1 remains source-archive-only.
 
 ### Compatibility
@@ -52,7 +54,7 @@ node .\scripts\validate.mjs
 npm test
 ```
 
-`npm run validate` checks the 43-file package allowlist, metadata for 20 skills, 7 local references, routing, verifier-tool boundaries, common credential patterns, source-machine paths, and manifest freshness. It does not run the gateway. This scan cannot prove that no secret exists; review all files before sharing.
+`npm run validate` checks the 44-file package allowlist, metadata for 20 skills, 7 local references, routing, verifier-tool boundaries, common credential patterns, source-machine paths, and manifest freshness. It does not run the gateway. This scan cannot prove that no secret exists; review all files before sharing.
 
 #### 2. Preview without writing
 
@@ -108,6 +110,17 @@ node .\scripts\install.mjs --replace --with-rules --apply
 
 `--replace` does not remove files outside the package allowlist and does not authorize publishing, committing, deployment, or other actions.
 
+To keep a customized packaged skill directory while installing all other payload files, pass `--preserve-skill` once per skill name. Only names from this package are accepted, and each requested `skills/<name>/` directory must already exist. The entire directory is preserved and listed in the install report; a missing directory or a file in place of the directory stops planning before writes.
+
+To retain one customized payload file, pass its exact package-relative path with `--preserve-file`. The installer accepts only paths in the package payload allowlist and requires an existing regular-file target. Missing targets, directories, symbolic links, traversal strings, and other paths stop planning before writes. The option is repeatable. `--replace` does not override explicitly preserved files.
+
+```powershell
+node .\scripts\install.mjs --preserve-skill request-recovery --preserve-skill development-delivery --apply
+node .\scripts\install.mjs --preserve-skill request-recovery --preserve-skill development-delivery --preserve-file hooks/local-habits.mjs --apply
+```
+
+Preservation applies only to selected skill directories and files. Conflicts on other package files and settings still follow the normal checks, and `--replace` retains its existing behavior for non-preserved targets.
+
 ### Optional request-recovery gateway
 
 The recovery runtime is not installed by default. Preview the opt-in files first:
@@ -128,6 +141,8 @@ This option only copies `extensions/request-recovery/gateway.mjs` and its guide.
 
 - The installer checks the complete package, all target files, UTF-8 JSON, and hook field shapes before writing. Inputs and generated files over 8 MiB are rejected before backup or writes; reversed, missing, or duplicate rule markers are rejected. Path traversal, symlinks, junctions, and multiply hard-linked targets are refused.
 - Identical files are skipped. Other `settings.json` fields, events, and hooks are preserved. Normal installation only adds or updates one `UserPromptSubmit` router hook pointing to the package script, with a 3-second timeout and no shell invocation. It adds no `SessionStart` entry or service; `--with-recovery` adds only two inert files.
+- Existing skill directories named by `--preserve-skill` are omitted from the payload plan and reported separately; all remaining payload files and the normal settings hook are still planned and checked.
+- Existing payload files named by `--preserve-file` are omitted from the payload plan and reported separately. Exact allowlist matching and target type checks occur before any writes.
 - Existing `disableAllHooks` and managed-hook restrictions are not overridden; the installer warns rather than escalating permissions to enable itself.
 - Before modifying an existing file, original bytes are saved under `backups/cc-workflow-kit-timestamp-random/` beneath the target configuration root and verified by SHA-256. Backups mirror relative paths and may contain sensitive settings: **never commit or upload them**. Windows ACLs are inherited from the containing directory; use a protected configuration location.
 - Settings are written last. Existing files use same-directory staging and atomic replacement; new files use exclusive creation. Changes in file content or identity stop the operation.
@@ -157,9 +172,9 @@ After installation, use a new receiving-host session to verify skill discovery, 
 
 ### Verification coverage
 
-Hook tests cover 17 routing positive and negative cases. Offline gateway tests cover 41 scenarios, including continuation, summary checkpoints, cancellation, incomplete streams, bounded/explicit persistent retries, loopback binding, and zero state-directory writes without configuration. Installer tests cover first install, zero-write default preview, inert optional gateway copying, idempotent reinstall, preserving existing settings, zero-write conflict/invalid JSON cases, recovery points, optional rules, link escape, concurrent changes, permission denial, and interrupted writes. Tests use temporary paths containing Chinese, spaces, dollar signs, apostrophes, and `&`, and execute the exact configured executable/argv.
+Hook tests cover 17 routing positive and negative cases. Offline gateway tests cover 41 scenarios, including continuation, summary checkpoints, cancellation, incomplete streams, bounded/explicit persistent retries, loopback binding, and zero state-directory writes without configuration. Installer tests cover first install, zero-write default preview, repeatable skill preservation, missing-target rejection, inert optional gateway copying, idempotent reinstall, preserving existing settings, zero-write conflict/invalid JSON cases, recovery points, optional rules, link escape, concurrent changes, permission denial, and interrupted writes. Tests use temporary paths containing Chinese, spaces, dollar signs, apostrophes, and `&`, and execute the exact configured executable/argv.
 
-Permission denial and interruption are deterministic fault injections; they do not establish behavior across every OS ACL, power loss, or filesystem. There is no remote CI or professional-project end-to-end verification, and none is created automatically.
+The GitHub Actions workflow runs the Node 22 test and package validation commands on Windows and Ubuntu for `main`, version tags, and pull requests. Permission denial and interruption are deterministic fault injections; they do not establish behavior across every OS ACL, power loss, or filesystem. Professional-project end-to-end verification remains untested.
 
 ### Repository layout
 
@@ -170,6 +185,7 @@ Permission denial and interruption are deterministic fault injections; they do n
 - `rules/CLAUDE.md`: explicitly optional rules template.
 - `INDEX.md`, `catalog.json`, `skills-manifest.json`: overview, per-file asset catalog, and skills manifest.
 - `scripts/`: installer, allowlist, asset-manifest generator, and validator.
+- `.github/workflows/validate.yml`: Node 22 test and package-validation gate for Windows and Ubuntu.
 - `tests/`: isolated installation and failure-boundary tests.
 
 This repository does not include an open-source license; public visibility does not itself grant redistribution rights. The package excludes private executors from other clients, long-term history, and unverified dependencies.
@@ -186,11 +202,12 @@ This repository does not include an open-source license; public visibility does 
 
 | 版本 | 日期 | 主要内容 | 下载 |
 | --- | --- | --- | --- |
-| **v0.0.3（当前）** | 2026-12-08 | 按变更追踪受影响的用户旅程与既有特性地图，修正后复验，并明确 clean/updated/blocked 结果。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.3) |
+| **v0.0.4（当前）** | 2026-12-08 | 新增可重复的 `--preserve-skill` 与 `--preserve-file`，保留指定的既有技能目录或 payload 文件；增加 Windows 与 Ubuntu 上的 Node 22 CI 门禁。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.4) |
+| v0.0.3 | 2026-12-08 | 按变更追踪受影响的用户旅程与既有特性地图，修正后复验，并明确 clean/updated/blocked 结果。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.3) |
 | v0.0.2 | 2026-12-02 | 更新 6 个工作流技能，补齐升级/发布证据参考，并修正引用清单和安装模式元数据。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.2) |
 | v0.0.1 | 2026-11-28 | 首个分享包：20 个技能、可选请求恢复网关，以及带确定性资产清单的防护型安装器。 | [ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.zip) · [tar.gz](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.tar.gz) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.1) |
 
-v0.0.3 请从发布页同时下载分享 ZIP 和独立的 `.sha256` 附件。解压前运行 `Get-FileHash .\ClaudeCode-Optimization-v0.0.3.zip -Algorithm SHA256`，与下载的校验文件比较；解压后先运行 `node scripts/validate.mjs` 与 `npm test`，再按“安装”章节操作。资产清单另行校验包内受管文件。
+v0.0.4 请从发布页同时下载分享 ZIP 和独立的 `.sha256` 附件。解压前运行 `Get-FileHash .\ClaudeCode-Optimization-v0.0.4.zip -Algorithm SHA256`，与下载的校验文件比较；解压后先运行 `node scripts/validate.mjs` 与 `npm test`，再按“安装”章节操作。资产清单另行校验包内受管文件。
 
 [浏览全部版本标签](https://github.com/liushikuan63/ClaudeCode-Optimization/tags)可查看源码快照，在标签旁选择 ZIP 或 tar.gz 下载。GitHub 自动生成的源码归档与验收过的分享 ZIP 是不同下载物。已有发布会保留原来的标签与附件。
 
@@ -199,7 +216,8 @@ v0.0.3 请从发布页同时下载分享 ZIP 和独立的 `.sha256` 附件。解
 - [INDEX.md](INDEX.md) 是入口索引；[catalog.json](catalog.json) 为所有受管源文件记录路径、类型、安装模式、字节数和 SHA-256；[skills-manifest.json](skills-manifest.json) 独立列出按需技能及其文件。
 - 清单由 `scripts/asset-manifest.mjs` 从 `scripts/kit.mjs` 的白名单确定性生成。新增、删除或变更包资产后，运行 `npm run assets:write` 更新，再运行 `npm run validate` 检查清单、引用和整体包指纹；`npm test` 含陈旧清单拒绝回归。
 - 清单不自引用自身哈希；包校验器会把两个清单也纳入整体内容指纹。清单中的安装模式区分默认复制、显式可选、仓库维护和仅测试资产。
-- v0.0.3 更新 `verify-before-claim`，增加按变更范围的旅程覆盖、既有地图漂移核对、修正后的复验及明确的结果状态。分享 ZIP 与归档级 SHA-256 附件随发布提供。不提供二进制程序或远程 CI。
+- v0.0.4 增加可重复的 `--preserve-skill <name>` 与 `--preserve-file <package-path>`，保留已存在的包内技能目录或 payload 文件，并新增在 Windows 和 Ubuntu 上运行 Node 22 测试与包校验的 GitHub Actions 工作流。文件仅接受包 payload 白名单中的精确相对路径，且目标必须是已存在的普通文件；其余 payload 和 settings hook 仍按常规流程处理。
+- v0.0.3 更新 `verify-before-claim`，增加按变更范围的旅程覆盖、既有地图漂移核对、修正后的复验及明确的结果状态。分享 ZIP 与归档级 SHA-256 附件随发布提供。v0.0.3 时仓库尚无远程 CI。
 - v0.0.2 新增冻结的分享 ZIP 与归档级 SHA-256 附件；发布说明记录源码身份与验收范围。v0.0.1 仍仅提供源码归档。
 
 ## 环境与兼容性
@@ -224,7 +242,7 @@ node .\scripts\validate.mjs
 npm test
 ```
 
-- `npm run validate`：校验 43 个包文件白名单、20 个技能的元数据、7 条本地引用、路由清单、代理工具边界、常见凭据格式和源机器路径，并检查机器可读清单是否过期。不会运行网关。该扫描不是“绝无秘密”的证明，分享前仍应审查全部文件。
+- `npm run validate`：校验 44 个包文件白名单、20 个技能的元数据、7 条本地引用、路由清单、代理工具边界、常见凭据格式和源机器路径，并检查机器可读清单是否过期。不会运行网关。该扫描不是“绝无秘密”的证明，分享前仍应审查全部文件。
 
 ### 2. 只读预演
 
@@ -280,6 +298,17 @@ node .\scripts\install.mjs --replace --with-rules --apply
 
 `--replace` 只允许替换包内明确列出的目标，不删除未列出的文件；不意味着重新授权发布、提交、部署或执行其他动作。
 
+需要在继续安装其他 payload 时保留某个已定制的技能目录，可按技能名称重复传入 `--preserve-skill`。只接受本包列出的技能名，且对应的 `skills/<name>/` 目录必须已经存在。整个目录会保持原样，并在安装报告中单独列出；目录不存在或目标是文件时，会在写入前停止计划。
+
+只保留一个已定制的 payload 文件时，可传入其精确包内相对路径 `--preserve-file`。路径必须属于本包 payload 白名单，目标必须是已存在的普通文件。目标缺失、为目录或符号链接，以及路径穿越或其他未知路径，都会在写入前停止计划。该选项可重复使用，`--replace` 也不会覆盖显式保留的文件。
+
+```powershell
+node .\scripts\install.mjs --preserve-skill request-recovery --preserve-skill development-delivery --apply
+node .\scripts\install.mjs --preserve-skill request-recovery --preserve-skill development-delivery --preserve-file hooks/local-habits.mjs --apply
+```
+
+保留选项只作用于显式指定的技能目录和 payload 文件。代理、其他 hook 或 settings 冲突仍按原有检查处理；与 `--replace` 同时使用时，保留目标仍跳过，其他目标沿用既有替换语义。
+
 ## 可选请求恢复网关
 
 默认预演与应用都不安装请求恢复运行时。明确选择时先预演：
@@ -300,6 +329,8 @@ node .\scripts\install.mjs --with-recovery --apply
 
 - 先检查完整包、所有目标文件、UTF-8 JSON 和 hooks 字段结构，再进行写入。输入与生成后的每个文件均不得超过 8 MiB，超限在创建恢复点或写入前拒绝；逆序、缺失或重复的规则标记也会拒绝。拒绝路径越界、符号链接、目录联接和多硬链接目标。
 - 同字节文件跳过；保留 `settings.json` 的其他字段、所有其他事件与 hook。常规安装只新增或更新指向本包脚本的一个 `UserPromptSubmit` 路由，超时为 3 秒，不使用 shell；不增加 `SessionStart` 启动项或启动服务。`--with-recovery` 只增加两个惰性文件。
+- `--preserve-skill` 指定的既有技能目录不会进入 payload 计划，会在报告中单独列出；其余 payload 与常规 settings hook 仍照常检查和安装。
+- `--preserve-file` 指定的既有 payload 文件不会进入计划，会在报告中单独列出；通过精确白名单和文件类型检查后才继续任何写入。
 - 不取消现有 `disableAllHooks` 或受管理 hook 限制；输出警告，但不会为“启用”而提升权限。
 - 每次修改已有文件前，在目标配置根 `backups/cc-workflow-kit-时间戳-随机值/` 保存原始字节并校验 SHA-256。目录保留相同相对路径，含敏感设置时备份也同样敏感，**不要提交或上传备份**。Windows 权限沿用所在目录 ACL；请选择受保护的配置位置。
 - settings 最后写入；已有文件使用同目录暂存与原子替换，新文件使用独占创建。检测到预像或对象身份变化就停止。
@@ -329,9 +360,9 @@ node .\scripts\install.mjs --with-recovery --apply
 
 ## 验证覆盖
 
-Hook 测试覆盖 17 组路由正反例；离线网关测试覆盖 41 个场景，包括上下文续接、摘要检查点、取消、不完整流、有限/显式持续重试、回环监听和无配置时零状态目录写入。安装测试另覆盖初装、默认预演零写入、可选网关惰性复制、幂等复装、现有配置保留、冲突/坏 JSON 零写入、恢复点、可选规则、链接逃逸、并发变化、权限拒绝与写入中断。使用中文、空格、美元符号、单引号和 `&` 的临时路径，直接运行生成配置中的精确 executable/argv。
+Hook 测试覆盖 17 组路由正反例；离线网关测试覆盖 41 个场景，包括上下文续接、摘要检查点、取消、不完整流、有限/显式持续重试、回环监听和无配置时零状态目录写入。安装测试另覆盖初装、默认预演零写入、重复保留技能目录与单文件、非法/缺失保留目标拒绝、可选网关惰性复制、幂等复装、现有配置字节保留、冲突/坏 JSON 零写入、恢复点、可选规则、链接逃逸、并发变化、权限拒绝与写入中断。使用中文、空格、美元符号、单引号和 `&` 的临时路径，直接运行生成配置中的精确 executable/argv。
 
-测试中的权限拒绝和中断由确定性故障注入实现，不代表所有操作系统 ACL、断电或文件系统都已实测。没有远程 CI 或专业项目端到端验证，也不自动创建它们。
+GitHub Actions 工作流会在 `main`、版本标签和面向 `main` 的拉取请求上，分别于 Windows 与 Ubuntu 使用 Node 22 执行测试和包校验。测试中的权限拒绝和中断由确定性故障注入实现，不代表所有操作系统 ACL、断电或文件系统都已实测。专业项目端到端验证仍未覆盖。
 
 ## 目录
 
@@ -342,6 +373,7 @@ Hook 测试覆盖 17 组路由正反例；离线网关测试覆盖 41 个场景�
 - `rules/CLAUDE.md`：显式可选的规则模板。
 - `INDEX.md`、`catalog.json`、`skills-manifest.json`：总览、逐文件资产目录和技能清单。
 - `scripts/`：安装、白名单、资产清单生成与验证逻辑。
+- `.github/workflows/validate.yml`：在 Windows 与 Ubuntu 上执行 Node 22 测试和包校验的 CI 门禁。
 - `tests/`：隔离安装与故障边界测试。
 
 本仓库未附加开源许可证；是否公开或授予再分发许可，由仓库拥有者决定。分享包不包含其他客户端的私有执行器、长期历史或未经核验的依赖。

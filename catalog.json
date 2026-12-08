@@ -2,12 +2,12 @@
   "schema": "cc-optimization/catalog/v1",
   "package": {
     "name": "claude-code-optimization",
-    "version": "0.0.3",
+    "version": "0.0.4",
     "repository": "https://github.com/liushikuan63/ClaudeCode-Optimization.git"
   },
   "generated": "deterministic-from-package-bytes",
   "counts": {
-    "managedFiles": 41,
+    "managedFiles": 42,
     "skills": 20,
     "references": 4,
     "optional": 3,
@@ -20,6 +20,13 @@
       "install": "repository-only",
       "bytes": 19,
       "sha256": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c"
+    },
+    {
+      "path": ".github/workflows/validate.yml",
+      "category": "tool",
+      "install": "repository-only",
+      "bytes": 557,
+      "sha256": "8f489ae73faf228fc40b503eb0bf3de5f4a42fa16124ee6eae7ca3fbcd1622bb"
     },
     {
       "path": ".gitignore",
@@ -39,15 +46,15 @@
       "path": "README.md",
       "category": "documentation",
       "install": "repository-only",
-      "bytes": 28307,
-      "sha256": "9eae6d303ef9b3210b1436730423063a31778070457b87e232f7fd041456685c"
+      "bytes": 34130,
+      "sha256": "94e10dafab10af89b79e25d65e1b599829135ed1b99396fec23edc0dbba11aeb"
     },
     {
       "path": "package.json",
       "category": "metadata",
       "install": "repository-only",
       "bytes": 820,
-      "sha256": "357c985296bee33094a8cb3624144df805e7edefe3c6499fdd63ef40e7025708"
+      "sha256": "7fe34e66639fab0574e592e814d05b24daeb1b6cee0851d958f4b2ac6e715e8f"
     },
     {
       "path": "payload/agents/runtime-truth-verifier.md",
@@ -277,15 +284,15 @@
       "path": "scripts/install.mjs",
       "category": "tool",
       "install": "repository-only",
-      "bytes": 11100,
-      "sha256": "eca59241ed060318566297aa5d8daa71df876ab0d9a1c29704c65a572f570052"
+      "bytes": 14050,
+      "sha256": "ea7174e4fc798db285cec561bb956d3cc7d5edd52e8d77f5a72380be7e378497"
     },
     {
       "path": "scripts/kit.mjs",
       "category": "tool",
       "install": "repository-only",
-      "bytes": 11614,
-      "sha256": "efebabba7454cb45e5c6135b1fe6fc5a1d92464b44a14e542176d8e5c7c55fc1"
+      "bytes": 11714,
+      "sha256": "25dd9f15ae2018e66a5c9465bd3dd50dc1e58e62fabab0f63bb52841b8b7cfe1"
     },
     {
       "path": "scripts/validate.mjs",
@@ -298,8 +305,8 @@
       "path": "tests/install.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 23407,
-      "sha256": "75d10ec147abd1a6cdad6a50545dcd7606f9669ee7441a15cdb2cc536adb29ab"
+      "bytes": 33582,
+      "sha256": "9d028b93cc64a45221d717a227316299b24079fb95d54c02e4539d5c0b7697b7"
     }
   ],
   "statusLegend": {

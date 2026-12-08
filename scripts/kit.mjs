@@ -33,6 +33,7 @@ export const PACKAGE_FILES = [
   'rules/CLAUDE.md',
   'INDEX.md', 'README.md', 'catalog.json', 'skills-manifest.json',
   'package.json', '.gitignore', '.gitattributes',
+  '.github/workflows/validate.yml',
   'scripts/asset-manifest.mjs', 'scripts/kit.mjs', 'scripts/install.mjs', 'scripts/validate.mjs',
   'tests/install.test.mjs',
 ].sort();
@@ -116,6 +117,7 @@ function tree(root, prefix = '') {
 
 function assetCategory(relative) {
   if (relative.startsWith('tests/') || relative.endsWith('.test.mjs')) return 'test';
+  if (relative.startsWith('.github/workflows/')) return 'tool';
   if (relative.startsWith('payload/skills/') && relative.includes('/references/')) return 'reference';
   if (relative.startsWith('payload/skills/')) return 'skill';
   if (relative.startsWith('payload/agents/')) return 'agent';

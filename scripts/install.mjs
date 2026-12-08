@@ -4,7 +4,7 @@ import os from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { KIT_ROOT, MAX_FILE_BYTES, PAYLOAD_FILES, RECOVERY_FILES, assertImage, assertNoLinks, decode, digest, image, inside, isObject, validateKit } from './kit.mjs';
+import { KIT_ROOT, MAX_FILE_BYTES, PAYLOAD_FILES, RECOVERY_FILES, SKILLS, assertImage, assertNoLinks, decode, digest, image, inside, isObject, validateKit } from './kit.mjs';
 
 const BEGIN = '<!-- cc-workflow-kit:begin -->';
 const END = '<!-- cc-workflow-kit:end -->';
@@ -82,7 +82,49 @@ function mergeRules(before, template, replace) {
   return Buffer.from(previous.slice(0, start) + block + previous.slice(finish));
 }
 
-export function planInstall({ configDir, withRules = false, withRecovery = false, replace = false, kitRoot = KIT_ROOT } = {}) {
+function findPreservedSkills(root, requestedSkills) {
+  if (!Array.isArray(requestedSkills)) throw new Error('preserveSkills must be an array of skill names');
+  const preserved = [];
+  for (const name of requestedSkills) {
+    if (typeof name !== 'string' || !SKILLS.includes(name)) throw new Error(`Unknown skill for --preserve-skill: ${String(name)}`);
+    if (preserved.includes(name)) continue;
+    const target = inside(root, `skills/${name}`);
+    assertNoLinks(target);
+    let info;
+    try { info = fs.lstatSync(target); }
+    catch (error) {
+      if (error.code === 'ENOENT') throw new Error(`Cannot preserve missing skill directory: ${name}`);
+      throw error;
+    }
+    if (!info.isDirectory()) throw new Error(`Cannot preserve skill; target is not a directory: ${name}`);
+    preserved.push(name);
+  }
+  return preserved;
+}
+
+function findPreservedFiles(root, requestedFiles) {
+  if (!Array.isArray(requestedFiles)) throw new Error('preserveFiles must be an array of package payload paths');
+  const preserved = [];
+  for (const relative of requestedFiles) {
+    if (typeof relative !== 'string' || !PAYLOAD_FILES.includes(relative)) {
+      throw new Error(`Unknown or unsafe file for --preserve-file: ${String(relative)}`);
+    }
+    if (preserved.includes(relative)) continue;
+    const target = inside(root, relative);
+    assertNoLinks(target);
+    let info;
+    try { info = fs.lstatSync(target); }
+    catch (error) {
+      if (error.code === 'ENOENT') throw new Error(`Cannot preserve missing package file: ${relative}`);
+      throw error;
+    }
+    if (!info.isFile()) throw new Error(`Cannot preserve file; target is not a regular file: ${relative}`);
+    preserved.push(relative);
+  }
+  return preserved;
+}
+
+export function planInstall({ configDir, withRules = false, withRecovery = false, replace = false, preserveSkills = [], preserveFiles = [], kitRoot = KIT_ROOT } = {}) {
   if (Number(process.versions.node.split('.')[0]) < 22) throw new Error('Node.js 22 or newer is required');
   const root = path.resolve(configDir || process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'));
   const sourceRoot = path.resolve(kitRoot);
@@ -90,11 +132,16 @@ export function planInstall({ configDir, withRules = false, withRecovery = false
   if (!withinPackage || (!withinPackage.startsWith(`..${path.sep}`) && withinPackage !== '..' && !path.isAbsolute(withinPackage))) {
     throw new Error('Configuration target must be outside the share package');
   }
+  const preservedSkills = findPreservedSkills(root, preserveSkills);
+  const preservedFiles = findPreservedFiles(root, preserveFiles);
+  const preservedSkillRoots = preservedSkills.map(name => `skills/${name}/`);
+  const preservedFilePaths = new Set(preservedFiles);
   assertNoLinks(root);
   if (fs.existsSync(root) && !fs.statSync(root).isDirectory()) throw new Error('Configuration root is not a directory');
   const { files } = validateKit(sourceRoot);
   const entries = [];
-  const payloadFiles = [...PAYLOAD_FILES, ...(withRecovery ? RECOVERY_FILES : [])];
+  const payloadFiles = [...PAYLOAD_FILES, ...(withRecovery ? RECOVERY_FILES : [])]
+    .filter(relative => !preservedSkillRoots.some(prefix => relative.startsWith(prefix)) && !preservedFilePaths.has(relative));
   for (const relative of payloadFiles) {
     const target = inside(root, relative);
     const before = image(target);
@@ -122,13 +169,17 @@ export function planInstall({ configDir, withRules = false, withRecovery = false
   if (settings.allowManagedHooksOnly === true) warnings.push('Existing managed-hook policy is preserved; this user hook may not run');
   const changes = entries.filter(entry => !entry.before?.data.equals(entry.data));
   if (changes.some(entry => entry.before)) assertNoLinks(inside(root, 'backups'));
-  return { root, entries, changes, warnings };
+  return { root, entries, changes, warnings, preservedSkills, preservedFiles };
 }
 
 export function describePlan(plan) {
   return {
     configDir: plan.root,
     changes: plan.changes.map(entry => ({ path: entry.relative, action: entry.before ? 'update-with-backup' : 'create' })),
+    preserved: [
+      ...plan.preservedSkills.map(name => ({ path: `skills/${name}`, action: 'preserved-existing-skill-directory' })),
+      ...plan.preservedFiles.map(relative => ({ path: relative, action: 'preserved-existing-file' })),
+    ],
     unchanged: plan.entries.length - plan.changes.length,
     warnings: plan.warnings,
   };
@@ -202,16 +253,18 @@ function main() {
       replace: { type: 'boolean', default: false },
       'with-rules': { type: 'boolean', default: false },
       'with-recovery': { type: 'boolean', default: false },
+      'preserve-skill': { type: 'string', multiple: true },
+      'preserve-file': { type: 'string', multiple: true },
       'config-dir': { type: 'string' },
       help: { type: 'boolean', default: false },
     } });
     if (values.help) {
-      process.stdout.write('node scripts/install.mjs [--config-dir PATH] [--with-rules] [--with-recovery] [--replace] [--apply | --dry-run]\nDefault: read-only preview. --replace backs up conflicting files before replacement. --with-recovery installs the inert gateway files only.\n');
+      process.stdout.write('node scripts/install.mjs [--config-dir PATH] [--with-rules] [--with-recovery] [--preserve-skill NAME]... [--preserve-file PACKAGE_PATH]... [--replace] [--apply | --dry-run]\nDefault: read-only preview. --replace backs up conflicting files before replacement. --preserve-skill skips one existing packaged skill directory. --preserve-file skips one existing package payload file. Both preservation options may be repeated and accept only existing targets listed by this package. --with-recovery installs the inert gateway files only.\n');
       return;
     }
     if (values.apply && values['dry-run']) throw new Error('Choose --apply or --dry-run, not both');
     if (values['config-dir'] === '') throw new Error('--config-dir must not be empty');
-    const plan = planInstall({ configDir: values['config-dir'], withRules: values['with-rules'], withRecovery: values['with-recovery'], replace: values.replace });
+    const plan = planInstall({ configDir: values['config-dir'], withRules: values['with-rules'], withRecovery: values['with-recovery'], replace: values.replace, preserveSkills: values['preserve-skill'] ?? [], preserveFiles: values['preserve-file'] ?? [] });
     const report = values.apply ? applyInstall(plan) : { ...describePlan(plan), applied: false };
     process.stdout.write(JSON.stringify(report, null, 2) + '\n');
   } catch (error) {

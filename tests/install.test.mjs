@@ -55,12 +55,12 @@ function copyKit(target) {
 }
 
 test('package allowlist, frontmatter, routes and all seven local references validate', () => {
-  assert.deepEqual(validateKit().summary, { packageFiles: 43, skills: 20, skillMarkdownFiles: 24, localReferences: 7 });
+  assert.deepEqual(validateKit().summary, { packageFiles: 44, skills: 20, skillMarkdownFiles: 24, localReferences: 7 });
 });
 
 test('asset manifests enumerate hashed install and repository assets', () => {
   const { catalog, skillsManifest } = buildAssetManifests();
-  assert.equal(catalog.counts.managedFiles, 41);
+  assert.equal(catalog.counts.managedFiles, 42);
   assert.equal(catalog.counts.skills, 20);
   assert.equal(catalog.counts.references, 4);
   assert.equal(catalog.counts.optional, 3);
@@ -99,10 +99,192 @@ test('preview performs zero writes, including for a missing configuration root',
   const { root } = fixture(t);
   const plan = planInstall({ configDir: root });
   assert.equal(plan.changes.length, PAYLOAD_FILES.length + 1);
+  assert.deepEqual(plan.preservedSkills, []);
   assert.equal(fs.existsSync(root), false);
   const output = JSON.parse(execFileSync(process.execPath, [cli, '--config-dir', root], { encoding: 'utf8', windowsHide: true }));
   assert.equal(output.applied, false);
+  assert.deepEqual(output.preserved, []);
   assert.equal(fs.existsSync(root), false);
+});
+
+test('repeated preserve-skill options leave existing skill directories intact and install the remaining payload and hook', t => {
+  const { root } = fixture(t);
+  const preserved = ['request-recovery', 'development-delivery'];
+  const customFiles = [
+    ['skills/request-recovery/SKILL.md', '# Local request recovery\n'],
+    ['skills/request-recovery/local-notes.md', 'Keep this local file.\n'],
+    ['skills/development-delivery/SKILL.md', '# Local delivery skill\n'],
+    ['skills/development-delivery/references/upgrade-and-release-evidence.md', '# Local release reference\n'],
+  ];
+  for (const [relative, content] of customFiles) seed(root, relative, content);
+
+  const result = spawnSync(process.execPath, [
+    cli, '--config-dir', root,
+    '--preserve-skill', 'request-recovery',
+    '--preserve-skill', 'development-delivery',
+    '--with-recovery',
+    '--apply',
+  ], { encoding: 'utf8', windowsHide: true });
+
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.applied, true);
+  assert.deepEqual(report.preserved, preserved.map(name => ({
+    path: `skills/${name}`,
+    action: 'preserved-existing-skill-directory',
+  })));
+  for (const [relative, content] of customFiles) {
+    assert.equal(fs.readFileSync(path.join(root, relative), 'utf8'), content);
+    assert.equal(report.written.includes(relative), false);
+  }
+  for (const relative of PAYLOAD_FILES) {
+    const wasPreserved = preserved.some(name => relative.startsWith(`skills/${name}/`));
+    if (wasPreserved) continue;
+    assert.ok(fs.readFileSync(path.join(root, relative)).equals(fs.readFileSync(path.join(KIT_ROOT, 'payload', relative))));
+  }
+  for (const relative of RECOVERY_FILES) {
+    assert.ok(report.written.includes(relative));
+    assert.ok(fs.readFileSync(path.join(root, relative)).equals(fs.readFileSync(path.join(KIT_ROOT, 'payload', relative))));
+  }
+  assert.equal(report.written.length, PAYLOAD_FILES.filter(relative => !preserved.some(name => relative.startsWith(`skills/${name}/`))).length + RECOVERY_FILES.length + 1);
+  assert.equal(configuredHook(root).command, process.execPath);
+});
+
+test('preserve-skill rejects missing and non-directory targets before any write', t => {
+  const { base } = fixture(t);
+  const missingRoot = path.join(base, 'missing-skill-config');
+  const missingBefore = snapshot(missingRoot);
+  assert.throws(() => planInstall({ configDir: missingRoot, preserveSkills: ['request-recovery'] }), /Cannot preserve missing skill directory: request-recovery/);
+  const missingResult = spawnSync(process.execPath, [cli, '--config-dir', missingRoot, '--preserve-skill', 'request-recovery', '--apply'], {
+    encoding: 'utf8', windowsHide: true,
+  });
+  assert.equal(missingResult.status, 1);
+  assert.match(JSON.parse(missingResult.stderr).error, /Cannot preserve missing skill directory: request-recovery/);
+  assert.deepEqual(snapshot(missingRoot), missingBefore);
+
+  const fileRoot = path.join(base, 'file-instead-of-skill-directory');
+  seed(fileRoot, 'skills/request-recovery', 'local file\n');
+  const fileBefore = snapshot(fileRoot);
+  assert.throws(() => planInstall({ configDir: fileRoot, preserveSkills: ['request-recovery'] }), /target is not a directory: request-recovery/);
+  assert.deepEqual(snapshot(fileRoot), fileBefore);
+  assert.throws(() => planInstall({ configDir: fileRoot, preserveSkills: ['unknown-skill'] }), /Unknown skill for --preserve-skill/);
+  assert.deepEqual(snapshot(fileRoot), fileBefore);
+});
+
+test('replace does not override an explicitly preserved skill directory', t => {
+  const { root } = fixture(t);
+  const customSkill = seed(root, 'skills/request-recovery/SKILL.md', '# Keep the local skill\n');
+  const hookBefore = Buffer.from('custom hook to replace explicitly\n');
+  seed(root, 'hooks/local-habits.mjs', hookBefore);
+  const report = applyInstall(planInstall({ configDir: root, preserveSkills: ['request-recovery'], replace: true }));
+  assert.equal(fs.readFileSync(customSkill, 'utf8'), '# Keep the local skill\n');
+  assert.equal(report.preserved[0].path, 'skills/request-recovery');
+  assert.ok(fs.readFileSync(path.join(root, 'backups', path.basename(report.backupDir), 'hooks/local-habits.mjs')).equals(hookBefore));
+  assert.ok(fs.readFileSync(path.join(root, 'hooks/local-habits.mjs')).equals(fs.readFileSync(path.join(KIT_ROOT, 'payload/hooks/local-habits.mjs'))));
+});
+
+test('preserve-file keeps a customized hook byte-for-byte while the remaining payload installs', t => {
+  const { root } = fixture(t);
+  const preservedSkills = ['request-recovery', 'development-delivery'];
+  const skillFiles = [
+    ['skills/request-recovery/SKILL.md', '# Local request recovery\n'],
+    ['skills/development-delivery/SKILL.md', '# Local delivery skill\n'],
+    ['skills/development-delivery/references/upgrade-and-release-evidence.md', '# Local release guidance\n'],
+  ];
+  for (const [relative, content] of skillFiles) seed(root, relative, content);
+
+  const hookPath = path.join(root, 'hooks/local-habits.mjs');
+  const hookBefore = Buffer.concat([
+    fs.readFileSync(path.join(KIT_ROOT, 'payload/hooks/local-habits.mjs')),
+    Buffer.from('\n// Local authorization wording is intentionally retained.\n'),
+  ]);
+  seed(root, 'hooks/local-habits.mjs', hookBefore);
+
+  const settings = {
+    enableWorkflows: true,
+    hooks: {
+      SessionStart: [{ hooks: [{ type: 'command', command: 'existing-session-hook', timeout: 15 }] }],
+      UserPromptSubmit: [
+        { hooks: [{ type: 'command', command: process.execPath, args: [hookPath], timeout: 3 }] },
+        { hooks: [{ type: 'command', command: 'existing-prompt-hook', args: ['--existing'] }] },
+      ],
+    },
+  };
+  const settingsBefore = Buffer.from(`${JSON.stringify(settings, null, 2)}\n`);
+  seed(root, 'settings.json', settingsBefore);
+
+  const result = spawnSync(process.execPath, [
+    cli, '--config-dir', root,
+    '--preserve-skill', preservedSkills[0],
+    '--preserve-skill', preservedSkills[1],
+    '--preserve-file', 'hooks/local-habits.mjs',
+    '--preserve-file', 'hooks/local-habits.mjs',
+    '--replace', '--apply',
+  ], { encoding: 'utf8', windowsHide: true });
+
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.applied, true);
+  assert.deepEqual(report.preserved, [
+    ...preservedSkills.map(name => ({ path: `skills/${name}`, action: 'preserved-existing-skill-directory' })),
+    { path: 'hooks/local-habits.mjs', action: 'preserved-existing-file' },
+  ]);
+  for (const [relative, content] of skillFiles) {
+    assert.equal(fs.readFileSync(path.join(root, relative), 'utf8'), content);
+    assert.equal(report.written.includes(relative), false);
+  }
+  assert.ok(fs.readFileSync(hookPath).equals(hookBefore));
+  assert.equal(report.written.includes('hooks/local-habits.mjs'), false);
+  assert.ok(fs.readFileSync(path.join(root, 'settings.json')).equals(settingsBefore));
+  assert.equal(report.written.includes('settings.json'), false);
+  for (const relative of PAYLOAD_FILES) {
+    const preservedSkill = preservedSkills.some(name => relative.startsWith(`skills/${name}/`));
+    if (preservedSkill || relative === 'hooks/local-habits.mjs') continue;
+    assert.ok(fs.readFileSync(path.join(root, relative)).equals(fs.readFileSync(path.join(KIT_ROOT, 'payload', relative))));
+  }
+
+  const configured = configuredHook(root);
+  const output = execFileSync(configured.command, configured.args, {
+    input: JSON.stringify({ hook_event_name: 'UserPromptSubmit', prompt: '验证 hooks 是否真的生效' }),
+    encoding: 'utf8', timeout: 3000, windowsHide: true,
+  });
+  assert.match(JSON.parse(output).hookSpecificOutput.additionalContext, /verify-before-claim\/SKILL\.md/);
+});
+
+test('preserve-file rejects unsafe, unknown, missing, and non-file targets before writes', t => {
+  const { base } = fixture(t);
+  const missingRoot = path.join(base, 'missing-hook-config');
+  const missingBefore = snapshot(missingRoot);
+  assert.throws(() => planInstall({ configDir: missingRoot, preserveFiles: ['hooks/local-habits.mjs'] }), /Cannot preserve missing package file: hooks\/local-habits\.mjs/);
+  const missingResult = spawnSync(process.execPath, [cli, '--config-dir', missingRoot, '--preserve-file', 'hooks/local-habits.mjs', '--apply'], {
+    encoding: 'utf8', windowsHide: true,
+  });
+  assert.equal(missingResult.status, 1);
+  assert.match(JSON.parse(missingResult.stderr).error, /Cannot preserve missing package file/);
+  assert.deepEqual(snapshot(missingRoot), missingBefore);
+
+  const invalidRoot = path.join(base, 'invalid-preserved-file');
+  seed(invalidRoot, 'hooks/local-habits.mjs', 'keep this file\n');
+  const invalidBefore = snapshot(invalidRoot);
+  for (const relative of ['../escape', 'hooks\\local-habits.mjs', 'settings.json']) {
+    assert.throws(() => planInstall({ configDir: invalidRoot, preserveFiles: [relative] }), /Unknown or unsafe file for --preserve-file/);
+    assert.deepEqual(snapshot(invalidRoot), invalidBefore);
+  }
+
+  const directoryRoot = path.join(base, 'directory-instead-of-preserved-file');
+  fs.mkdirSync(path.join(directoryRoot, 'hooks/local-habits.mjs'), { recursive: true });
+  const directoryBefore = snapshot(directoryRoot);
+  assert.throws(() => planInstall({ configDir: directoryRoot, preserveFiles: ['hooks/local-habits.mjs'] }), /target is not a regular file/);
+  assert.deepEqual(snapshot(directoryRoot), directoryBefore);
+
+  const linkedRoot = path.join(base, 'linked-preserved-file');
+  const outsideFile = seed(base, 'outside-hook.mjs', 'outside target stays unchanged\n');
+  const linkedTarget = path.join(linkedRoot, 'hooks/local-habits.mjs');
+  fs.mkdirSync(path.dirname(linkedTarget), { recursive: true });
+  fs.symlinkSync(outsideFile, linkedTarget, process.platform === 'win32' ? 'file' : undefined);
+  const outsideBefore = fs.readFileSync(outsideFile);
+  assert.throws(() => planInstall({ configDir: linkedRoot, preserveFiles: ['hooks/local-habits.mjs'] }), /Linked path refused/);
+  assert.ok(fs.readFileSync(outsideFile).equals(outsideBefore));
 });
 
 test('request recovery is opt-in, inert, and copies only runtime documentation', t => {
