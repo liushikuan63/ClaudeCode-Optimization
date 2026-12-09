@@ -14,7 +14,7 @@ const routes = [
   ['performance-evidence', /性能基准|基准测试|性能优化|吞吐量|\b(?:P95|P99|benchmark|latency|throughput)\b/i],
   ['browser-e2e', /浏览器\s*(?:E2E|端到端)|页面路由|视觉回归|\b(?:Playwright|Cypress|browser[ -]e2e|end[- ]to[- ]end[ -]test)\b/i],
   ['visual-detail', /像素级|截图裁切|细边|小字核验|\b(?:DPR|pixel[- ]level|1px[ -]edge)\b/i],
-  ['visual-parity', /迁移前后(?:界面)?视觉(?:等价|一致)|(?:旧新|新旧)(?:实现|版本)视觉(?:对比|一致|等价)|双实现视觉(?:对比|一致|等价)|\b(?:visual parity|before[ -]and[ -]after visual comparison)\b/i],
+  ['visual-parity', /迁移前后(?:界面)?视觉(?:等价|一致)|(?:旧新|新旧)(?:实现|版本)视觉(?:对比|一致|等价)|双实现视觉(?:对比|一致|等价)|像素级一致|\b(?:visual parity|pixel[ -]identical|before[ -]and[ -]after visual comparison)\b/i],
   ['windows-project-workflow', /Windows\s*多仓|项目预检|仓库根定位|工具链版本|PowerShell\s*5\.1|Git\s+Bash\s*路径|\b(?:monorepo|worktree|wrapper)\b/i],
   ['github-ci-evidence', /GitHub\s+Actions|CI\s*(?:失败|检查)|\b(?:workflow[ -]run|check[- ]run|job[ -]attempt)\b/i],
   ['development-delivery', /实体交付|安装包验收|最终产物|进程版本核验|(?:生产|发布)就绪|用户(?:端|侧).{0,10}(?:旧版|未生效|没生效|部署|验收)|\b(?:installer|release artifact|production[ -]readiness|deploy[ -]verification)\b/i],

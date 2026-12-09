@@ -38,6 +38,8 @@ test('specialist requests route to the matching local skill', () => {
     ['检查 DPR 像素级截图裁切', 'visual-detail'],
     ['迁移前后界面视觉等价', 'visual-parity'],
     ['old-new implementation visual parity', 'visual-parity'],
+    ['Migrate this page and keep it pixel-identical', 'visual-parity'],
+    ['重写页面并保持像素级一致', 'visual-parity'],
     ['Windows monorepo wrapper 预检', 'windows-project-workflow'],
     ['GitHub Actions runner attempt', 'github-ci-evidence'],
     ['release artifact 安装包验收', 'development-delivery'],

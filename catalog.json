@@ -2,7 +2,7 @@
   "schema": "cc-optimization/catalog/v1",
   "package": {
     "name": "claude-code-optimization",
-    "version": "0.0.5",
+    "version": "0.0.6",
     "repository": "https://github.com/liushikuan63/ClaudeCode-Optimization.git"
   },
   "generated": "deterministic-from-package-bytes",
@@ -47,7 +47,7 @@
       "category": "documentation",
       "install": "repository-only",
       "bytes": 35472,
-      "sha256": "c39adf714fa6287cf3a6a1adbd70a9a6d270d5e59ac5f1ebf640cfacaa6019ee"
+      "sha256": "f64fed6d40595314a622d25837fbfd9ed93ff5789bb507e29c51e44a07e7721f"
     },
     {
       "path": "notices/LICENSE-pstack.txt",
@@ -61,7 +61,7 @@
       "category": "metadata",
       "install": "repository-only",
       "bytes": 820,
-      "sha256": "628c1cf2e9f6943dbb00c46cbfea6c37338b698642691f9a6ef99805d06c0f23"
+      "sha256": "0fbfabb7b36d6ff6b0ceeb25e5899aa315a6fc308ec98faf40b5c18b1f31aed0"
     },
     {
       "path": "payload/agents/runtime-truth-verifier.md",
@@ -95,15 +95,15 @@
       "path": "payload/hooks/local-habits.mjs",
       "category": "hook",
       "install": "default",
-      "bytes": 5566,
-      "sha256": "e85743e0fcc03209e14e89c98909fba744ab82c5a57f5483b81403b6aed74823"
+      "bytes": 5601,
+      "sha256": "44ab77c8143df8c54b08f2a90c80371c2cf9260824e168af0ff9e99d11e34674"
     },
     {
       "path": "payload/hooks/local-habits.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 8542,
-      "sha256": "2bdb1ebab68c03be920738c89d6978991f289f25e2147d109f7904c7b556be45"
+      "bytes": 8677,
+      "sha256": "a6c6a14bd537359134afd5dd9141197c65c26a6482a7e97958b517799555fbe0"
     },
     {
       "path": "payload/skills/api-contracts/SKILL.md",
