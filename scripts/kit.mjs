@@ -10,7 +10,7 @@ export const SKILLS = [
   'database-safety', 'rust-engineering', 'spring-mybatis', 'frontend-a11y',
   'performance-evidence', 'browser-e2e', 'windows-project-workflow',
   'github-ci-evidence', 'development-delivery', 'parallel-work',
-  'plan-review', 'visual-detail', 'docs-workflow', 'capability-maintenance',
+  'plan-review', 'visual-detail', 'visual-parity', 'docs-workflow', 'capability-maintenance',
 ];
 export const PAYLOAD_FILES = [
   ...SKILLS.map(name => `skills/${name}/SKILL.md`),
@@ -32,7 +32,7 @@ export const PACKAGE_FILES = [
   'payload/extensions/request-recovery/gateway.test.mjs',
   'rules/CLAUDE.md',
   'INDEX.md', 'README.md', 'catalog.json', 'skills-manifest.json',
-  'package.json', '.gitignore', '.gitattributes',
+  'package.json', '.gitignore', '.gitattributes', 'notices/LICENSE-pstack.txt',
   '.github/workflows/validate.yml',
   'scripts/asset-manifest.mjs', 'scripts/kit.mjs', 'scripts/install.mjs', 'scripts/validate.mjs',
   'tests/install.test.mjs',

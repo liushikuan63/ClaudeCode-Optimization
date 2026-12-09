@@ -14,7 +14,7 @@ This repository is a public source tree for an opt-in Claude Code toolkit. Start
 - Evidence and continuity: `verify-before-claim`, `continuation-audit`, `capability-maintenance`.
 - Safe changes: `safe-text`, `backup-retention`, `database-safety`, `development-delivery`.
 - Backend and contracts: `api-contracts`, `request-recovery`, `spring-mybatis`, `rust-engineering`.
-- Browser and performance: `browser-e2e`, `frontend-a11y`, `visual-detail`, `performance-evidence`.
+- Browser and performance: `browser-e2e`, `frontend-a11y`, `visual-detail`, `visual-parity`, `performance-evidence`.
 - Workflow and collaboration: `windows-project-workflow`, `github-ci-evidence`, `parallel-work`, `plan-review`, `docs-workflow`.
 
 Skills are loaded on demand. A catalog entry or file's presence does not mean it has been installed into a user's Claude configuration or triggered by the host.

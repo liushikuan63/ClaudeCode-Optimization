@@ -36,6 +36,8 @@ test('specialist requests route to the matching local skill', () => {
     ['performance benchmark', 'performance-evidence'],
     ['浏览器 E2E 页面路由', 'browser-e2e'],
     ['检查 DPR 像素级截图裁切', 'visual-detail'],
+    ['迁移前后界面视觉等价', 'visual-parity'],
+    ['old-new implementation visual parity', 'visual-parity'],
     ['Windows monorepo wrapper 预检', 'windows-project-workflow'],
     ['GitHub Actions runner attempt', 'github-ci-evidence'],
     ['release artifact 安装包验收', 'development-delivery'],
@@ -112,6 +114,7 @@ test('ordinary prompts and partial English words emit no context', () => {
     'rapid prototype', 'capital allocation', 'trust boundaries', 'springtime colors',
     'DPRising', 'P950', 'checkXrun overview', 'reducedXmotion', 'runner training',
     'ASSESSMENT', 'assets overview', 'WebSocketry', 'productionXreadiness',
+    '新界面视觉设计', 'visual palette review',
   ]) assert.equal(context(prompt), undefined, prompt);
 });
 

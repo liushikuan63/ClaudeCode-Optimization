@@ -4,7 +4,7 @@
 
 ## English
 
-A portable Claude Code workflow toolkit with **20 on-demand skills, 4 references, 1 read-only verifier agent, 1 keyword prompt hook, optional collaboration rules, and an optional request-recovery gateway**.
+A portable Claude Code workflow toolkit with **21 on-demand skills, 4 references, 1 read-only verifier agent, 1 keyword prompt hook, optional collaboration rules, and an optional request-recovery gateway**.
 
 Related toolkits: [Qoder-Optimization](https://github.com/liushikuan63/Qoder-Optimization) · [DSH-Optimization](https://github.com/liushikuan63/DSH-Optimization) · [Codex-Optimization](https://github.com/liushikuan63/Codex-Optimization). Each targets a different host; their rules, hooks, skills, and runtime behavior are not interchangeable.
 
@@ -14,12 +14,13 @@ This is not a backup of a user's entire configuration or a cross-client plugin. 
 
 | Version | Date | Highlights | Downloads |
 | --- | --- | --- | --- |
-| **v0.0.4 (current)** | 2026-12-08 | Preserve selected existing skill directories or payload files during installation with repeatable `--preserve-skill` and `--preserve-file`; add Node 22 CI checks on Windows and Ubuntu. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.4) |
+| **v0.0.5 (latest)** | 2026-12-09 | Add an on-demand visual-parity skill for evidence-based comparisons across UI implementations. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.5/ClaudeCode-Optimization-v0.0.5.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.5/ClaudeCode-Optimization-v0.0.5.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.5) |
+| v0.0.4 | 2026-12-08 | Preserve selected existing skill directories or payload files during installation with repeatable `--preserve-skill` and `--preserve-file`; add Node 22 CI checks on Windows and Ubuntu. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.4) |
 | v0.0.3 | 2026-12-08 | Trace changes through affected user journeys, check existing feature maps, and re-verify confirmed corrections with explicit clean/updated/blocked outcomes. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.3) |
 | v0.0.2 | 2026-12-02 | Refresh six workflow skills, add upgrade/release evidence guidance, and correct reference and installation metadata. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.2) |
 | v0.0.1 | 2026-11-28 | Initial package: 20 skills, an opt-in recovery gateway, and a guarded installer with deterministic asset manifests. | [ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.zip) · [tar.gz](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.tar.gz) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.1) |
 
-For v0.0.4, download both the sharing ZIP and its separate `.sha256` attachment from the Release page. Compare `Get-FileHash .\ClaudeCode-Optimization-v0.0.4.zip -Algorithm SHA256` with the downloaded checksum before extracting, then run `node scripts/validate.mjs` and `npm test` from the extracted package directory. The catalog separately hashes the managed files inside the package.
+For v0.0.5, download both the sharing ZIP and its separate `.sha256` attachment from the Release page. Compare `Get-FileHash .\ClaudeCode-Optimization-v0.0.5.zip -Algorithm SHA256` with the downloaded checksum before extracting, then run `node scripts/validate.mjs` and `npm test` from the extracted package directory. The catalog separately hashes the managed files inside the package.
 
 [Browse all version tags](https://github.com/liushikuan63/ClaudeCode-Optimization/tags) for source snapshots; select the ZIP or tar.gz link beside a tag. GitHub-generated source archives are separate from the verified sharing ZIP. Existing releases retain their original tags and assets.
 
@@ -54,7 +55,7 @@ node .\scripts\validate.mjs
 npm test
 ```
 
-`npm run validate` checks the 44-file package allowlist, metadata for 20 skills, 7 local references, routing, verifier-tool boundaries, common credential patterns, source-machine paths, and manifest freshness. It does not run the gateway. This scan cannot prove that no secret exists; review all files before sharing.
+`npm run validate` checks the 46-file package allowlist, metadata for 21 skills, 7 local references, routing, verifier-tool boundaries, common credential patterns, source-machine paths, and manifest freshness. It does not run the gateway. This scan cannot prove that no secret exists; review all files before sharing.
 
 #### 2. Preview without writing
 
@@ -156,7 +157,7 @@ This option only copies `extensions/request-recovery/gateway.mjs` and its guide.
 | --- | --- |
 | Evidence, continuity, and file safety | `verify-before-claim`, `continuation-audit`, `safe-text`, `backup-retention` |
 | Recovery, APIs, databases, and backend | `request-recovery`, `api-contracts`, `database-safety`, `spring-mybatis`, `rust-engineering` |
-| Browser and performance | `browser-e2e`, `frontend-a11y`, `visual-detail`, `performance-evidence` |
+| Browser and performance | `browser-e2e`, `frontend-a11y`, `visual-detail`, `visual-parity`, `performance-evidence` |
 | Engineering workflow and delivery | `windows-project-workflow`, `github-ci-evidence`, `development-delivery`, `parallel-work` |
 | Planning, docs, and capability maintenance | `plan-review`, `docs-workflow`, `capability-maintenance` |
 
@@ -192,7 +193,7 @@ This repository does not include an open-source license; public visibility does 
 
 ## 简体中文
 
-可迁移的 Claude Code 工程协作能力包：**20 个按需技能、4 篇参考、1 个只读复核代理、1 个关键词提示 hook、可选协作规则，以及一个可选的请求恢复网关**。
+可迁移的 Claude Code 工程协作能力包：**21 个按需技能、4 篇参考、1 个只读复核代理、1 个关键词提示 hook、可选协作规则，以及一个可选的请求恢复网关**。
 
 相关分享包：[Qoder-Optimization](https://github.com/liushikuan63/Qoder-Optimization) · [DSH-Optimization](https://github.com/liushikuan63/DSH-Optimization) · [Codex-Optimization](https://github.com/liushikuan63/Codex-Optimization)。这些仓库面向不同宿主，规则、hook、技能和运行时能力不可直接互换。
 
@@ -202,12 +203,13 @@ This repository does not include an open-source license; public visibility does 
 
 | 版本 | 日期 | 主要内容 | 下载 |
 | --- | --- | --- | --- |
-| **v0.0.4（当前）** | 2026-12-08 | 新增可重复的 `--preserve-skill` 与 `--preserve-file`，保留指定的既有技能目录或 payload 文件；增加 Windows 与 Ubuntu 上的 Node 22 CI 门禁。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.4) |
+| **v0.0.5（最新）** | 2026-12-09 | 新增按需加载的视觉等价技能，用于基于证据比较 UI 迁移前后差异。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.5/ClaudeCode-Optimization-v0.0.5.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.5/ClaudeCode-Optimization-v0.0.5.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.5) |
+| v0.0.4 | 2026-12-08 | 新增可重复的 `--preserve-skill` 与 `--preserve-file`，保留指定的既有技能目录或 payload 文件；增加 Windows 与 Ubuntu 上的 Node 22 CI 门禁。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.4) |
 | v0.0.3 | 2026-12-08 | 按变更追踪受影响的用户旅程与既有特性地图，修正后复验，并明确 clean/updated/blocked 结果。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.3) |
 | v0.0.2 | 2026-12-02 | 更新 6 个工作流技能，补齐升级/发布证据参考，并修正引用清单和安装模式元数据。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.2) |
 | v0.0.1 | 2026-11-28 | 首个分享包：20 个技能、可选请求恢复网关，以及带确定性资产清单的防护型安装器。 | [ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.zip) · [tar.gz](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.tar.gz) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.1) |
 
-v0.0.4 请从发布页同时下载分享 ZIP 和独立的 `.sha256` 附件。解压前运行 `Get-FileHash .\ClaudeCode-Optimization-v0.0.4.zip -Algorithm SHA256`，与下载的校验文件比较；解压后先运行 `node scripts/validate.mjs` 与 `npm test`，再按“安装”章节操作。资产清单另行校验包内受管文件。
+v0.0.5 请从发布页同时下载分享 ZIP 和独立的 `.sha256` 附件。解压前运行 `Get-FileHash .\ClaudeCode-Optimization-v0.0.5.zip -Algorithm SHA256`，与下载的校验文件比较；解压后先运行 `node scripts/validate.mjs` 与 `npm test`，再按“安装”章节操作。资产清单另行校验包内受管文件。
 
 [浏览全部版本标签](https://github.com/liushikuan63/ClaudeCode-Optimization/tags)可查看源码快照，在标签旁选择 ZIP 或 tar.gz 下载。GitHub 自动生成的源码归档与验收过的分享 ZIP 是不同下载物。已有发布会保留原来的标签与附件。
 
@@ -242,7 +244,7 @@ node .\scripts\validate.mjs
 npm test
 ```
 
-- `npm run validate`：校验 44 个包文件白名单、20 个技能的元数据、7 条本地引用、路由清单、代理工具边界、常见凭据格式和源机器路径，并检查机器可读清单是否过期。不会运行网关。该扫描不是“绝无秘密”的证明，分享前仍应审查全部文件。
+- `npm run validate`：校验 46 个包文件白名单、21 个技能的元数据、7 条本地引用、路由清单、代理工具边界、常见凭据格式和源机器路径，并检查机器可读清单是否过期。不会运行网关。该扫描不是“绝无秘密”的证明，分享前仍应审查全部文件。
 
 ### 2. 只读预演
 
@@ -344,7 +346,7 @@ node .\scripts\install.mjs --with-recovery --apply
 | --- | --- |
 | 证据、接续与文件安全 | `verify-before-claim`、`continuation-audit`、`safe-text`、`backup-retention` |
 | 请求恢复、API、数据库与后端 | `request-recovery`、`api-contracts`、`database-safety`、`spring-mybatis`、`rust-engineering` |
-| 浏览器与性能 | `browser-e2e`、`frontend-a11y`、`visual-detail`、`performance-evidence` |
+| 浏览器与性能 | `browser-e2e`、`frontend-a11y`、`visual-detail`、`visual-parity`、`performance-evidence` |
 | 工程组织与交付 | `windows-project-workflow`、`github-ci-evidence`、`development-delivery`、`parallel-work` |
 | 方案、文档与能力维护 | `plan-review`、`docs-workflow`、`capability-maintenance` |
 
@@ -366,7 +368,7 @@ GitHub Actions 工作流会在 `main`、版本标签和面向 `main` 的拉取�
 
 ## 目录
 
-- `payload/skills/`：20 个技能、3 篇浏览器参考与 1 篇升级/发布证据参考。
+- `payload/skills/`：21 个技能、3 篇浏览器参考与 1 篇升级/发布证据参考。
 - `payload/extensions/request-recovery/`：默认不安装的可选本地网关与使用说明；离线网关测试不安装到用户配置。
 - `payload/agents/`：只读复核代理。
 - `payload/hooks/`：可迁移路由与原有测试；测试脚本不安装到用户配置。
@@ -377,3 +379,5 @@ GitHub Actions 工作流会在 `main`、版本标签和面向 `main` 的拉取�
 - `tests/`：隔离安装与故障边界测试。
 
 本仓库未附加开源许可证；是否公开或授予再分发许可，由仓库拥有者决定。分享包不包含其他客户端的私有执行器、长期历史或未经核验的依赖。
+
+The visual-parity method is independently adapted from Cursor pstack at [commit cdc384e8](https://github.com/cursor/plugins/blob/cdc384e8db8b16cd19717e2d12ed5597c10eaeeb/pstack/skills/poteto-mode/playbooks/visual-parity.md). The upstream MIT copyright and license are retained in [notices/LICENSE-pstack.txt](notices/LICENSE-pstack.txt).

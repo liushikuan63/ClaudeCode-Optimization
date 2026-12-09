@@ -1,6 +1,6 @@
 {
   "package_name": "claude-code-optimization",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "generated": "deterministic-from-package-bytes",
   "skills": [
     {
@@ -167,6 +167,15 @@
       "route": "visual-detail",
       "files": [
         "payload/skills/visual-detail/SKILL.md"
+      ]
+    },
+    {
+      "name": "visual-parity",
+      "tier": "on-demand",
+      "install": "copy-skill",
+      "route": "visual-parity",
+      "files": [
+        "payload/skills/visual-parity/SKILL.md"
       ]
     },
     {

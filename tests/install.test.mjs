@@ -55,13 +55,13 @@ function copyKit(target) {
 }
 
 test('package allowlist, frontmatter, routes and all seven local references validate', () => {
-  assert.deepEqual(validateKit().summary, { packageFiles: 44, skills: 20, skillMarkdownFiles: 24, localReferences: 7 });
+  assert.deepEqual(validateKit().summary, { packageFiles: 46, skills: 21, skillMarkdownFiles: 25, localReferences: 7 });
 });
 
 test('asset manifests enumerate hashed install and repository assets', () => {
   const { catalog, skillsManifest } = buildAssetManifests();
-  assert.equal(catalog.counts.managedFiles, 42);
-  assert.equal(catalog.counts.skills, 20);
+  assert.equal(catalog.counts.managedFiles, 44);
+  assert.equal(catalog.counts.skills, 21);
   assert.equal(catalog.counts.references, 4);
   assert.equal(catalog.counts.optional, 3);
   assert.equal(catalog.counts.tests, 3);
@@ -70,11 +70,14 @@ test('asset manifests enumerate hashed install and repository assets', () => {
   for (const name of ['.gitignore', '.gitattributes']) {
     assert.equal(catalog.entries.find(entry => entry.path === name).install, 'repository-only');
   }
-  assert.equal(skillsManifest.skills.length, 20);
+  assert.equal(skillsManifest.skills.length, 21);
   assert.ok(skillsManifest.skills.every(skill => skill.tier === 'on-demand' && skill.install === 'copy-skill'));
   assert.deepEqual(skillsManifest.skills.find(skill => skill.name === 'development-delivery').files, [
     'payload/skills/development-delivery/SKILL.md',
     'payload/skills/development-delivery/references/upgrade-and-release-evidence.md',
+  ]);
+  assert.deepEqual(skillsManifest.skills.find(skill => skill.name === 'visual-parity').files, [
+    'payload/skills/visual-parity/SKILL.md',
   ]);
 });
 

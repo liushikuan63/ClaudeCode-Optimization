@@ -2,13 +2,13 @@
   "schema": "cc-optimization/catalog/v1",
   "package": {
     "name": "claude-code-optimization",
-    "version": "0.0.4",
+    "version": "0.0.5",
     "repository": "https://github.com/liushikuan63/ClaudeCode-Optimization.git"
   },
   "generated": "deterministic-from-package-bytes",
   "counts": {
-    "managedFiles": 42,
-    "skills": 20,
+    "managedFiles": 44,
+    "skills": 21,
     "references": 4,
     "optional": 3,
     "tests": 3
@@ -39,22 +39,29 @@
       "path": "INDEX.md",
       "category": "documentation",
       "install": "repository-only",
-      "bytes": 1784,
-      "sha256": "4e6cee0e05d8c75e28d2be925e68333fb4a736ebc7bb36b9e8f8810bae5a7b2b"
+      "bytes": 1801,
+      "sha256": "afe4740a27d99ccd26a3dde0f0dc49a5805a84993edc1a3a361294155c00b5f6"
     },
     {
       "path": "README.md",
       "category": "documentation",
       "install": "repository-only",
-      "bytes": 34130,
-      "sha256": "94e10dafab10af89b79e25d65e1b599829135ed1b99396fec23edc0dbba11aeb"
+      "bytes": 35472,
+      "sha256": "c39adf714fa6287cf3a6a1adbd70a9a6d270d5e59ac5f1ebf640cfacaa6019ee"
+    },
+    {
+      "path": "notices/LICENSE-pstack.txt",
+      "category": "metadata",
+      "install": "repository-only",
+      "bytes": 1067,
+      "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e"
     },
     {
       "path": "package.json",
       "category": "metadata",
       "install": "repository-only",
       "bytes": 820,
-      "sha256": "7fe34e66639fab0574e592e814d05b24daeb1b6cee0851d958f4b2ac6e715e8f"
+      "sha256": "628c1cf2e9f6943dbb00c46cbfea6c37338b698642691f9a6ef99805d06c0f23"
     },
     {
       "path": "payload/agents/runtime-truth-verifier.md",
@@ -88,15 +95,15 @@
       "path": "payload/hooks/local-habits.mjs",
       "category": "hook",
       "install": "default",
-      "bytes": 5326,
-      "sha256": "ab9df0936132da60d62a6ed99204f64bbd440663224fdbe1bde14ce032c301a7"
+      "bytes": 5566,
+      "sha256": "e85743e0fcc03209e14e89c98909fba744ab82c5a57f5483b81403b6aed74823"
     },
     {
       "path": "payload/hooks/local-habits.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 8368,
-      "sha256": "92eac7c3db95be033563d0f7f5418042e79af9d0a6a23b4154561f52e589264c"
+      "bytes": 8542,
+      "sha256": "2bdb1ebab68c03be920738c89d6978991f289f25e2147d109f7904c7b556be45"
     },
     {
       "path": "payload/skills/api-contracts/SKILL.md",
@@ -260,6 +267,13 @@
       "sha256": "9659dbebc184b730c2b5046c8cc0875aab1eb2c3d37726a6a92efd21cc449c67"
     },
     {
+      "path": "payload/skills/visual-parity/SKILL.md",
+      "category": "skill",
+      "install": "default",
+      "bytes": 2424,
+      "sha256": "1e08cf1edce842bde8476457b58b5d0cb30d95c42b87479e778a740883088d21"
+    },
+    {
       "path": "payload/skills/windows-project-workflow/SKILL.md",
       "category": "skill",
       "install": "default",
@@ -291,8 +305,8 @@
       "path": "scripts/kit.mjs",
       "category": "tool",
       "install": "repository-only",
-      "bytes": 11714,
-      "sha256": "25dd9f15ae2018e66a5c9465bd3dd50dc1e58e62fabab0f63bb52841b8b7cfe1"
+      "bytes": 11761,
+      "sha256": "463ab3a8842b293b094f9c027b045306e362ef08a0c850f2b8dcfdb17d25550e"
     },
     {
       "path": "scripts/validate.mjs",
@@ -305,8 +319,8 @@
       "path": "tests/install.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 33582,
-      "sha256": "9d028b93cc64a45221d717a227316299b24079fb95d54c02e4539d5c0b7697b7"
+      "bytes": 33729,
+      "sha256": "f2bd550abbc9e4cf11a101f7d9ec74b29120f10431dd525d0ca326e18bcf70fa"
     }
   ],
   "statusLegend": {
