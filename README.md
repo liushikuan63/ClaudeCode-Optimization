@@ -14,13 +14,13 @@ This is not a backup of a user's entire configuration or a cross-client plugin. 
 
 | Version | Date | Highlights | Downloads |
 | --- | --- | --- | --- |
-| **v0.0.6 (latest)** | 2026-12-09 | Add an on-demand visual-parity skill for evidence-based comparisons across UI implementations. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.6/ClaudeCode-Optimization-v0.0.6.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.6/ClaudeCode-Optimization-v0.0.6.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.6) |
+| **v0.0.7 (latest)** | 2026-12-09 | Add an on-demand visual-parity skill for evidence-based comparisons across UI implementations. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.7/ClaudeCode-Optimization-v0.0.7.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.7/ClaudeCode-Optimization-v0.0.7.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.7) |
 | v0.0.4 | 2026-12-08 | Preserve selected existing skill directories or payload files during installation with repeatable `--preserve-skill` and `--preserve-file`; add Node 22 CI checks on Windows and Ubuntu. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.4) |
 | v0.0.3 | 2026-12-08 | Trace changes through affected user journeys, check existing feature maps, and re-verify confirmed corrections with explicit clean/updated/blocked outcomes. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.3) |
 | v0.0.2 | 2026-12-02 | Refresh six workflow skills, add upgrade/release evidence guidance, and correct reference and installation metadata. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.2) |
 | v0.0.1 | 2026-11-28 | Initial package: 20 skills, an opt-in recovery gateway, and a guarded installer with deterministic asset manifests. | [ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.zip) · [tar.gz](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.tar.gz) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.1) |
 
-For v0.0.6, download both the sharing ZIP and its separate `.sha256` attachment from the Release page. Compare `Get-FileHash .\ClaudeCode-Optimization-v0.0.6.zip -Algorithm SHA256` with the downloaded checksum before extracting, then run `node scripts/validate.mjs` and `npm test` from the extracted package directory. The catalog separately hashes the managed files inside the package.
+For v0.0.7, download both the sharing ZIP and its separate `.sha256` attachment from the Release page. Compare `Get-FileHash .\ClaudeCode-Optimization-v0.0.7.zip -Algorithm SHA256` with the downloaded checksum before extracting, then run `node scripts/validate.mjs` and `npm test` from the extracted package directory. The catalog separately hashes the managed files inside the package.
 
 [Browse all version tags](https://github.com/liushikuan63/ClaudeCode-Optimization/tags) for source snapshots; select the ZIP or tar.gz link beside a tag. GitHub-generated source archives are separate from the verified sharing ZIP. Existing releases retain their original tags and assets.
 
@@ -179,7 +179,7 @@ The GitHub Actions workflow runs the Node 22 test and package validation command
 
 ### Repository layout
 
-- `payload/skills/`: 20 skills, 3 browser references, and 1 upgrade/release evidence reference.
+- `payload/skills/`: 21 skills, 3 browser references, and 1 upgrade/release evidence reference.
 - `payload/extensions/request-recovery/`: optional local gateway and guide, not installed by default; offline gateway tests are not installed into user configuration.
 - `payload/agents/`: read-only verifier agent.
 - `payload/hooks/`: portable router and its tests; tests are not installed.
@@ -203,13 +203,13 @@ This repository does not include an open-source license; public visibility does 
 
 | 版本 | 日期 | 主要内容 | 下载 |
 | --- | --- | --- | --- |
-| **v0.0.6（最新）** | 2026-12-09 | 新增按需加载的视觉等价技能，用于基于证据比较 UI 迁移前后差异。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.6/ClaudeCode-Optimization-v0.0.6.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.6/ClaudeCode-Optimization-v0.0.6.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.6) |
+| **v0.0.7（最新）** | 2026-12-09 | 新增按需加载的视觉等价技能，用于基于证据比较 UI 迁移前后差异。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.7/ClaudeCode-Optimization-v0.0.7.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.7/ClaudeCode-Optimization-v0.0.7.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.7) |
 | v0.0.4 | 2026-12-08 | 新增可重复的 `--preserve-skill` 与 `--preserve-file`，保留指定的既有技能目录或 payload 文件；增加 Windows 与 Ubuntu 上的 Node 22 CI 门禁。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.4) |
 | v0.0.3 | 2026-12-08 | 按变更追踪受影响的用户旅程与既有特性地图，修正后复验，并明确 clean/updated/blocked 结果。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.3) |
 | v0.0.2 | 2026-12-02 | 更新 6 个工作流技能，补齐升级/发布证据参考，并修正引用清单和安装模式元数据。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.2) |
 | v0.0.1 | 2026-11-28 | 首个分享包：20 个技能、可选请求恢复网关，以及带确定性资产清单的防护型安装器。 | [ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.zip) · [tar.gz](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.tar.gz) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.1) |
 
-v0.0.6 请从发布页同时下载分享 ZIP 和独立的 `.sha256` 附件。解压前运行 `Get-FileHash .\ClaudeCode-Optimization-v0.0.6.zip -Algorithm SHA256`，与下载的校验文件比较；解压后先运行 `node scripts/validate.mjs` 与 `npm test`，再按“安装”章节操作。资产清单另行校验包内受管文件。
+v0.0.7 请从发布页同时下载分享 ZIP 和独立的 `.sha256` 附件。解压前运行 `Get-FileHash .\ClaudeCode-Optimization-v0.0.7.zip -Algorithm SHA256`，与下载的校验文件比较；解压后先运行 `node scripts/validate.mjs` 与 `npm test`，再按“安装”章节操作。资产清单另行校验包内受管文件。
 
 [浏览全部版本标签](https://github.com/liushikuan63/ClaudeCode-Optimization/tags)可查看源码快照，在标签旁选择 ZIP 或 tar.gz 下载。GitHub 自动生成的源码归档与验收过的分享 ZIP 是不同下载物。已有发布会保留原来的标签与附件。
 

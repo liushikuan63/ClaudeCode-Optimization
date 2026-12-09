@@ -2,7 +2,7 @@
   "schema": "cc-optimization/catalog/v1",
   "package": {
     "name": "claude-code-optimization",
-    "version": "0.0.6",
+    "version": "0.0.7",
     "repository": "https://github.com/liushikuan63/ClaudeCode-Optimization.git"
   },
   "generated": "deterministic-from-package-bytes",
@@ -47,7 +47,7 @@
       "category": "documentation",
       "install": "repository-only",
       "bytes": 35472,
-      "sha256": "f64fed6d40595314a622d25837fbfd9ed93ff5789bb507e29c51e44a07e7721f"
+      "sha256": "a6d07ca399158dc4caf5acba3ba488bd68cfc250fe0c77f7102118dfc2426fdf"
     },
     {
       "path": "notices/LICENSE-pstack.txt",
@@ -61,7 +61,7 @@
       "category": "metadata",
       "install": "repository-only",
       "bytes": 820,
-      "sha256": "0fbfabb7b36d6ff6b0ceeb25e5899aa315a6fc308ec98faf40b5c18b1f31aed0"
+      "sha256": "0fa689bcd8776cdc9940697dd6819f59047f72ea069fe51f36f905b7fb480dcc"
     },
     {
       "path": "payload/agents/runtime-truth-verifier.md",
