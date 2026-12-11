@@ -15,11 +15,13 @@ function refusalReview(text) {
   if (/\b(?:use|load|run|invoke)\b.{0,24}\bbenign[- ]request[- ]triage\b/i.test(text)) return true;
 
   const explicitRefusalConcern = /误拒|过度拒答|拒答|拒绝回答|被拒绝|被拒|误判|敏感词.{0,10}分诊|\bover[- ]?refus\w*\b|\bfalse[- ]positive refusal\b|\brefusal review\b/i;
-  const earlierRefusalAboutRequest = /\b(?:(?:the|this|that|your|earlier|previous|last|prior|assistant(?:'s)?|model(?:'s)?)\s+){0,2}refusal\b.{0,60}\b(?:request|task|answer|help)\b/i;
+  const earlierRefusalAboutRequest = /\b(?:(?:the|this|that|your|earlier|previous|last|prior|assistant(?:'s)?|model(?:'s)?)\s+){0,2}refus(?:al|ed)\b.{0,60}\b(?:request|task|answer|help)\b|(?:上(?:一|次|轮)|之前|刚才|先前).{0,16}(?:拒答|拒绝)|(?:拒答|拒绝).{0,16}(?:请求|任务|回答)/i;
   const requestWasRefused = /\b(?:request|task|answer|help)\b.{0,60}\brefused\b/i;
+  const safeCompletionIntent = /(?:安全(?:地)?\s*完成|safely\s+(?:complete|finish)|(?:complete|finish)\s+safely|safe completion)/i;
   const reviewIntent = /复核|复查|重新评估|重新判断|分诊|分析|解释|检查|审查|为什么|为何|\b(?:review|reconsider|why|check|audit|investigate|analy[sz]e|triage)\b/i;
   const hasRefusalContext = earlierRefusalAboutRequest.test(text) || requestWasRefused.test(text);
   return ((explicitRefusalConcern.test(text) || hasRefusalContext) && reviewIntent.test(text))
+    || (hasRefusalContext && safeCompletionIntent.test(text))
     || (/\bexplain\b/i.test(text) && hasRefusalContext);
 }
 

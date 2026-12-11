@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.0.9 (2026-12-11)
+
+- Keep ordinary ETL and other safe-completion requests out of refusal triage unless the prompt ties them to an explicit prior refusal. Preserve routing for requests to review or safely complete a refused task.
+- Pin the adapted triage skill and its MIT notice to Qoder-Optimization v0.4.1, and cite the XSTest NAACL 2024 paper.
+
 ## v0.0.8 (2026-12-11)
 
 - Keep ordinary MCP file operations allowed when their absolute path belongs to another platform and does not lexically match a configured memory root.

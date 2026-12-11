@@ -20,7 +20,7 @@
 
 ## 上游来源与许可
 
-本技能从 Qoder-Optimization 的分诊能力适配。以下许可随安装后的技能保留。[上游技能](https://github.com/liushikuan63/Qoder-Optimization/tree/11e281a9499e640b98cc6eafd218c1f7d0686733/skills/benign-request-triage) · [上游许可证](https://github.com/liushikuan63/Qoder-Optimization/blob/11e281a9499e640b98cc6eafd218c1f7d0686733/LICENSE)
+本技能从 Qoder-Optimization `v0.4.1` 的分诊能力适配。该版本收窄孤立“安全完成”路由，同时保留明确拒答后的安全完成复核。以下许可随安装后的技能保留。[上游技能](https://github.com/liushikuan63/Qoder-Optimization/tree/a70012e9f35a5144ca4fd53640b456288e4d0ad9/skills/benign-request-triage) · [上游许可证](https://github.com/liushikuan63/Qoder-Optimization/blob/a70012e9f35a5144ca4fd53640b456288e4d0ad9/LICENSE)
 
 ```text
 MIT License

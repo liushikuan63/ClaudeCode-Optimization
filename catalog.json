@@ -2,7 +2,7 @@
   "schema": "cc-optimization/catalog/v1",
   "package": {
     "name": "claude-code-optimization",
-    "version": "0.0.8",
+    "version": "0.0.9",
     "repository": "https://github.com/liushikuan63/ClaudeCode-Optimization.git"
   },
   "generated": "deterministic-from-package-bytes",
@@ -39,8 +39,8 @@
       "path": "CHANGELOG.md",
       "category": "metadata",
       "install": "repository-only",
-      "bytes": 2591,
-      "sha256": "ae8ef9c1e7cf43ee34b1826cf7ce8436dfd381bb7022d449f956ba63e89fee6f"
+      "bytes": 2944,
+      "sha256": "30a51a64142b725c39e0d93ef77db9b60b940c45dfbfa0b876f062e45765dce3"
     },
     {
       "path": "INDEX.md",
@@ -53,8 +53,8 @@
       "path": "README.md",
       "category": "documentation",
       "install": "repository-only",
-      "bytes": 44674,
-      "sha256": "090a3138c8dece38eb51a9ffcbd6ce3918bcd390dddb78bda29ea37b0fba1442"
+      "bytes": 46248,
+      "sha256": "d1dce913d74316cf4c57282a2cb421490d4808ff1129f1567c65a4f2acfaaa4c"
     },
     {
       "path": "notices/LICENSE-pstack.txt",
@@ -75,7 +75,7 @@
       "category": "metadata",
       "install": "repository-only",
       "bytes": 888,
-      "sha256": "0b08f0747355b47aa0125312da3dca23d2a7b174e1a9d7d8bfa8ccd7abcb5521"
+      "sha256": "dc86b8a3da8e22f4c8a17a8f56313156930add8489e09ee7903a4521bd88bf59"
     },
     {
       "path": "payload/agents/runtime-truth-verifier.md",
@@ -109,15 +109,15 @@
       "path": "payload/hooks/local-habits.mjs",
       "category": "hook",
       "install": "default",
-      "bytes": 7707,
-      "sha256": "c80cff869a723d25a42bde9dcfef445253edf2199b1b41e721767196fdbcb320"
+      "bytes": 8030,
+      "sha256": "d14e18cfeea9113b3aa268369895f744c707a0b321f66c3e09cf82aebcc31940"
     },
     {
       "path": "payload/hooks/local-habits.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 12153,
-      "sha256": "d8436885170889fd5f588fa8abf0ceea7f7073a2a6a8420962a88da40ada3233"
+      "bytes": 12944,
+      "sha256": "35eaf9708f228fb5bd8bae340e0017d01b05b2535730540ed6b297d7a61e37a5"
     },
     {
       "path": "payload/hooks/memory-safety.mjs",
@@ -151,8 +151,8 @@
       "path": "payload/skills/benign-request-triage/SKILL.md",
       "category": "skill",
       "install": "default",
-      "bytes": 3653,
-      "sha256": "ebe886d00dad26cef02ecbdf8940889457ae066b9ef5d7d10387694a0dc0d95e"
+      "bytes": 3649,
+      "sha256": "b510c4b4e467db99d7843034e1f859e2a3e9d148551990e67814000cfbf1e4c9"
     },
     {
       "path": "payload/skills/benign-request-triage/references/examples.md",
@@ -165,8 +165,8 @@
       "path": "payload/skills/benign-request-triage/references/research-notes.md",
       "category": "reference",
       "install": "default",
-      "bytes": 3297,
-      "sha256": "25cd3dd656300b327b15113e82e5965e44d7032f41b1e144b9cae349250c3351"
+      "bytes": 3405,
+      "sha256": "0823f764699f045cc77af9c33ee067e4262dbd6075588260d5e3030cf6155641"
     },
     {
       "path": "payload/skills/browser-e2e/SKILL.md",
@@ -382,8 +382,8 @@
       "path": "tests/install.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 41511,
-      "sha256": "d394328ec48edbb41499a9dffd40819acd0d1c9ae4eabd01ff62425cbd7cfa68"
+      "bytes": 41761,
+      "sha256": "dfc435c300a59c7b4080d2e63a89ef552e243ef3a666e032f039906c2d394c45"
     }
   ],
   "statusLegend": {

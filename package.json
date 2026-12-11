@@ -1,6 +1,6 @@
 {
   "name": "claude-code-optimization",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "private": true,
   "description": "Portable Claude Code skills for repair triage and refusal review, bounded prompt and memory-safety hooks, and opt-in request recovery and collaboration rules",
   "repository": {

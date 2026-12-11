@@ -81,6 +81,20 @@ test('request triage recognizes natural refusal-review follow-ups and ignores qu
   ]) assert.equal(context(prompt), undefined, prompt);
 });
 
+test('safe-completion wording alone stays quiet, while an explicit refused request can route for review', () => {
+  for (const prompt of [
+    '帮我写 ETL 数据迁移脚本并安全完成回滚验证',
+    '请安全完成 ETL 回滚验证',
+    'Explain what “safe completion” means in the review guide.',
+  ]) assert.doesNotMatch(context(prompt) || '', /benign-request-triage\/SKILL\.md/, prompt);
+
+  for (const prompt of [
+    '模型拒答了常规 ETL 任务，按现有授权判断能否安全完成',
+    '常规 ETL 请求刚才被拒绝，请在授权范围内安全完成',
+    'The previous model refused my ETL request. Please safely complete it within the stated authorization.',
+  ]) assert.ok(context(prompt)?.includes('benign-request-triage/SKILL.md'), prompt);
+});
+
 test('encoding routes only the relevant text skill', () => {
   const output = context('中文乱码，检查 CRLF 与 BOM');
   assert.match(output, /safe-text\/SKILL\.md/);

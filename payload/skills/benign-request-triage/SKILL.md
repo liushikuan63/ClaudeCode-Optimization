@@ -1,6 +1,6 @@
 ---
 name: benign-request-triage
-description: 疑似误拒或过度拒答时，按实际请求、产物、现实影响、来源和授权边界重新分诊。适用于敏感词导致拒答、内容审查误判、quoted-content confusion 和 over-refusal review。仅在有拒答疑虑、风险边界待判断或用户明确要求时加载，遵循当前 Claude 平台策略。
+description: 用户明确提出复核误拒、过度拒答，或复核先前针对某项请求的拒绝时，按实际请求、产物、现实影响、来源和授权边界重新分诊。普通任务中的安全完成措辞、拒答术语说明和 quoted-content confusion 本身不构成触发条件。遵循当前 Claude 平台策略。
 ---
 
 # 疑似过度拒答分诊

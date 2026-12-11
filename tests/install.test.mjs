@@ -110,6 +110,8 @@ test('the sharing package and installed triage references carry the upstream lic
     assert.ok(reference.includes(license.toString('utf8').trimEnd()), relative);
     assert.ok(reference.includes(upstream) && reference.includes(`/skills/${source})`), relative);
   }
+  const triageResearch = fs.readFileSync(path.join(root, 'skills/benign-request-triage/references/research-notes.md'), 'utf8');
+  assert.ok(triageResearch.includes(`${upstream}a70012e9f35a5144ca4fd53640b456288e4d0ad9/skills/benign-request-triage`));
 });
 
 test('a share missing its upstream license fails validation', t => {
