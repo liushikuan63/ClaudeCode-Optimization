@@ -2,6 +2,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const routes = [
+  ['benign-request-triage', /误拒|过度拒答|敏感词分诊|拒答原因|(?:内容审查|安全审查).{0,6}误判|(?:敏感词|关键词).{0,10}(?:拒答|被拒|误判)|(?:正常|良性|合法)(?:请求|任务).{0,12}(?:被拒|拒答)|(?:拒答|被拒绝).{0,8}(?:复核|误判|分析|分诊)|(?:复核|分析|检查).{0,8}(?:拒答|过度保守)|\b(?:over[- ]?refusal|false[- ]positive refusal|benign request triage)\b/i],
+  ['memory-safety', /(?:记忆|memory).{0,16}(?:安全|投毒|污染|审计|可信|来源|poison(?:ed|ing)?|security|audit|trust)|(?:poison(?:ed|ing)?|tainted).{0,16}(?:memory|记忆)/i],
   ['backup-retention', /备份|回滚点|恢复原版|\bbackups?\b/i],
   ['safe-text', /乱码|编码|转义|特殊字符|换行|多行脚本|替换.{0,8}文本|\b(?:CRLF|BOM|GBK|escaping)\b/i],
   ['api-contracts', /接口契约|兼容性|幂等|游标分页|流式接口|(?<![A-Za-z0-9_])(?:SSE|WebSocket)(?![A-Za-z0-9_])|\b(?:API|idempotenc\w*|cursor[ -]pagination)\b/i],

@@ -11,14 +11,17 @@ export const SKILLS = [
   'performance-evidence', 'browser-e2e', 'windows-project-workflow',
   'github-ci-evidence', 'development-delivery', 'parallel-work',
   'plan-review', 'visual-detail', 'visual-parity', 'docs-workflow', 'capability-maintenance',
+  'memory-safety', 'benign-request-triage',
 ];
 export const PAYLOAD_FILES = [
   ...SKILLS.map(name => `skills/${name}/SKILL.md`),
   ...['affected-routes-and-viewports', 'spa-startup-triage', 'motion-and-theme']
     .map(name => `skills/browser-e2e/references/${name}.md`),
   'skills/development-delivery/references/upgrade-and-release-evidence.md',
+  'skills/benign-request-triage/references/examples.md',
+  'skills/benign-request-triage/references/research-notes.md',
   'agents/runtime-truth-verifier.md',
-  'hooks/local-habits.mjs',
+  'hooks/local-habits.mjs', 'hooks/memory-safety.mjs',
 ];
 export const RECOVERY_FILES = [
   'extensions/request-recovery/gateway.mjs',
@@ -29,10 +32,12 @@ export const PACKAGE_FILES = [
   ...PAYLOAD_FILES.map(name => `payload/${name}`),
   ...RECOVERY_FILES.map(name => `payload/${name}`),
   'payload/hooks/local-habits.test.mjs',
+  'payload/hooks/memory-safety.test.mjs',
   'payload/extensions/request-recovery/gateway.test.mjs',
   'rules/CLAUDE.md',
-  'INDEX.md', 'README.md', 'catalog.json', 'skills-manifest.json',
+  'INDEX.md', 'README.md', 'CHANGELOG.md', 'catalog.json', 'skills-manifest.json',
   'package.json', '.gitignore', '.gitattributes', 'notices/LICENSE-pstack.txt',
+  'notices/LICENSE-qoder-benign-request-triage.txt',
   '.github/workflows/validate.yml',
   'scripts/asset-manifest.mjs', 'scripts/kit.mjs', 'scripts/install.mjs', 'scripts/validate.mjs',
   'tests/install.test.mjs',

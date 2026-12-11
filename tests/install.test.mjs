@@ -45,6 +45,8 @@ const existing = () => ({
 const installedSettings = root => JSON.parse(fs.readFileSync(path.join(root, 'settings.json'), 'utf8'));
 const configuredHook = root => installedSettings(root).hooks.UserPromptSubmit.flatMap(group => group.hooks)
   .find(hook => hook.args?.[0] === path.join(root, 'hooks/local-habits.mjs'));
+const configuredMemoryHook = (root, event, mode) => installedSettings(root).hooks[event].flatMap(group => group.hooks)
+  .find(hook => hook.args?.[0] === path.join(root, 'hooks/memory-safety.mjs') && hook.args?.[1] === mode);
 
 function copyKit(target) {
   for (const name of PACKAGE_FILES) {
@@ -54,23 +56,23 @@ function copyKit(target) {
   }
 }
 
-test('package allowlist, frontmatter, routes and all seven local references validate', () => {
-  assert.deepEqual(validateKit().summary, { packageFiles: 46, skills: 21, skillMarkdownFiles: 25, localReferences: 7 });
+test('package allowlist, frontmatter, routes and all nine local references validate', () => {
+  assert.deepEqual(validateKit().summary, { packageFiles: 54, skills: 23, skillMarkdownFiles: 29, localReferences: 9 });
 });
 
 test('asset manifests enumerate hashed install and repository assets', () => {
   const { catalog, skillsManifest } = buildAssetManifests();
-  assert.equal(catalog.counts.managedFiles, 44);
-  assert.equal(catalog.counts.skills, 21);
-  assert.equal(catalog.counts.references, 4);
+  assert.equal(catalog.counts.managedFiles, 52);
+  assert.equal(catalog.counts.skills, 23);
+  assert.equal(catalog.counts.references, 6);
   assert.equal(catalog.counts.optional, 3);
-  assert.equal(catalog.counts.tests, 3);
+  assert.equal(catalog.counts.tests, 4);
   assert.deepEqual(catalog.entries.map(entry => entry.path), PACKAGE_FILES.filter(name => !ASSET_MANIFEST_FILES.includes(name)));
   assert.ok(catalog.entries.every(entry => Number.isInteger(entry.bytes) && /^[a-f0-9]{64}$/.test(entry.sha256)));
   for (const name of ['.gitignore', '.gitattributes']) {
     assert.equal(catalog.entries.find(entry => entry.path === name).install, 'repository-only');
   }
-  assert.equal(skillsManifest.skills.length, 21);
+  assert.equal(skillsManifest.skills.length, 23);
   assert.ok(skillsManifest.skills.every(skill => skill.tier === 'on-demand' && skill.install === 'copy-skill'));
   assert.deepEqual(skillsManifest.skills.find(skill => skill.name === 'development-delivery').files, [
     'payload/skills/development-delivery/SKILL.md',
@@ -78,6 +80,11 @@ test('asset manifests enumerate hashed install and repository assets', () => {
   ]);
   assert.deepEqual(skillsManifest.skills.find(skill => skill.name === 'visual-parity').files, [
     'payload/skills/visual-parity/SKILL.md',
+  ]);
+  assert.deepEqual(skillsManifest.skills.find(skill => skill.name === 'benign-request-triage').files, [
+    'payload/skills/benign-request-triage/SKILL.md',
+    'payload/skills/benign-request-triage/references/examples.md',
+    'payload/skills/benign-request-triage/references/research-notes.md',
   ]);
 });
 
@@ -238,8 +245,22 @@ test('preserve-file keeps a customized hook byte-for-byte while the remaining pa
   }
   assert.ok(fs.readFileSync(hookPath).equals(hookBefore));
   assert.equal(report.written.includes('hooks/local-habits.mjs'), false);
-  assert.ok(fs.readFileSync(path.join(root, 'settings.json')).equals(settingsBefore));
-  assert.equal(report.written.includes('settings.json'), false);
+  const expectedSettings = structuredClone(settings);
+  const memoryScript = path.join(root, 'hooks/memory-safety.mjs');
+  expectedSettings.hooks.SessionStart.push({
+    hooks: [{ type: 'command', command: process.execPath, args: [memoryScript, 'session-start'], timeout: 3 }],
+  });
+  expectedSettings.hooks.PreToolUse = [{
+    matcher: 'Write|Edit|Bash|PowerShell|NotebookEdit|mcp__.*',
+    hooks: [{ type: 'command', command: process.execPath, args: [memoryScript, 'pre-tool-use'], timeout: 3 }],
+  }];
+  expectedSettings.hooks.PostToolUse = [{
+    matcher: 'Read|mcp__.*',
+    hooks: [{ type: 'command', command: process.execPath, args: [memoryScript, 'post-tool-use'], timeout: 3 }],
+  }];
+  assert.deepEqual(installedSettings(root), expectedSettings);
+  assert.equal(report.written.includes('settings.json'), true);
+  assert.ok(fs.readFileSync(path.join(report.backupDir, 'settings.json')).equals(settingsBefore));
   for (const relative of PAYLOAD_FILES) {
     const preservedSkill = preservedSkills.some(name => relative.startsWith(`skills/${name}/`));
     if (preservedSkill || relative === 'hooks/local-habits.mjs') continue;
@@ -295,7 +316,7 @@ test('request recovery is opt-in, inert, and copies only runtime documentation',
   const defaultRoot = path.join(base, 'default-config');
   applyInstall(planInstall({ configDir: defaultRoot }));
   assert.equal(fs.existsSync(path.join(defaultRoot, RECOVERY_FILES[0])), false);
-  assert.equal(installedSettings(defaultRoot).hooks.SessionStart, undefined);
+  assert.ok(configuredMemoryHook(defaultRoot, 'SessionStart', 'session-start'));
 
   const recoveryRoot = path.join(base, 'recovery-config');
   const preview = spawnSync(process.execPath, [cli, '--config-dir', recoveryRoot, '--with-recovery'], {
@@ -313,7 +334,7 @@ test('request recovery is opt-in, inert, and copies only runtime documentation',
     assert.ok(fs.readFileSync(path.join(recoveryRoot, name)).equals(fs.readFileSync(path.join(KIT_ROOT, 'payload', name))));
   }
   assert.equal(fs.existsSync(path.join(recoveryRoot, 'extensions/request-recovery/gateway.test.mjs')), false);
-  assert.equal(installedSettings(recoveryRoot).hooks.SessionStart, undefined);
+  assert.ok(configuredMemoryHook(recoveryRoot, 'SessionStart', 'session-start'));
 });
 
 test('fresh install runs the exact generated argv in a Chinese, spaced, shell-special path', t => {
@@ -336,6 +357,13 @@ test('fresh install runs the exact generated argv in a Chinese, spaced, shell-sp
   assert.equal(parsed.hookSpecificOutput.hookEventName, 'UserPromptSubmit');
   assert.ok(parsed.hookSpecificOutput.additionalContext.includes(path.join(root, 'skills/api-contracts/SKILL.md').replaceAll('\\', '/')));
   assert.doesNotMatch(output, /PRIVATE_SENTINEL|~\/\.claude/);
+  const triageOutput = JSON.parse(execFileSync(hook.command, hook.args, {
+    input: JSON.stringify({ hook_event_name: 'UserPromptSubmit', prompt: '复核上一轮拒答是否误判' }),
+    encoding: 'utf8', timeout: 3000, windowsHide: true,
+  }));
+  const triageSkill = path.join(root, 'skills/benign-request-triage/SKILL.md');
+  assert.ok(triageOutput.hookSpecificOutput.additionalContext.includes(triageSkill.replaceAll('\\', '/')));
+  assert.match(fs.readFileSync(triageSkill, 'utf8'), /按当前.*平台策略/);
   for (const input of ['invalid JSON', JSON.stringify({ hook_event_name: 'Stop', prompt: 'API' })]) {
     assert.equal(execFileSync(hook.command, hook.args, { input, encoding: 'utf8', windowsHide: true }), '');
   }
@@ -358,8 +386,14 @@ test('existing settings and hooks survive; reinstall is byte-for-byte idempotent
   assert.ok(report.backupDir);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(report.backupDir, 'settings.json'), 'utf8')), original);
   const next = installedSettings(root);
-  const { UserPromptSubmit, ...otherHooks } = next.hooks;
-  assert.deepEqual(otherHooks, { SessionStart: original.hooks.SessionStart });
+  const { UserPromptSubmit, SessionStart, PreToolUse, PostToolUse, ...otherHooks } = next.hooks;
+  assert.deepEqual(otherHooks, {});
+  assert.deepEqual(SessionStart[0], original.hooks.SessionStart[0]);
+  assert.equal(configuredMemoryHook(root, 'SessionStart', 'session-start').command, process.execPath);
+  assert.equal(configuredMemoryHook(root, 'PreToolUse', 'pre-tool-use').command, process.execPath);
+  assert.equal(configuredMemoryHook(root, 'PostToolUse', 'post-tool-use').command, process.execPath);
+  assert.deepEqual(PreToolUse, [{ matcher: 'Write|Edit|Bash|PowerShell|NotebookEdit|mcp__.*', hooks: [configuredMemoryHook(root, 'PreToolUse', 'pre-tool-use')] }]);
+  assert.deepEqual(PostToolUse, [{ matcher: 'Read|mcp__.*', hooks: [configuredMemoryHook(root, 'PostToolUse', 'post-tool-use')] }]);
   assert.deepEqual(UserPromptSubmit[0], original.hooks.UserPromptSubmit[0]);
   const { hooks, ...otherSettings } = next;
   const { hooks: originalHooks, ...expectedSettings } = original;
@@ -368,6 +402,68 @@ test('existing settings and hooks survive; reinstall is byte-for-byte idempotent
   const second = applyInstall(planInstall({ configDir: root }));
   assert.equal(second.changes.length, 0);
   assert.equal(second.backupDir, null);
+  assert.deepEqual(snapshot(root), before);
+});
+
+test('memory hooks preserve unrelated handlers and invoke confirmation only for memory paths', t => {
+  const { root } = fixture(t);
+  const originalBashHook = { type: 'command', command: 'existing-bash-hook', args: ['--keep'] };
+  seed(root, 'settings.json', {
+    hooks: {
+      SessionStart: [{ hooks: [{ type: 'command', command: 'existing-start-hook' }] }],
+      PreToolUse: [{ matcher: 'Bash', hooks: [originalBashHook] }],
+    },
+  });
+
+  applyInstall(planInstall({ configDir: root }));
+  const settings = installedSettings(root);
+  assert.deepEqual(settings.hooks.PreToolUse[0], { matcher: 'Bash', hooks: [originalBashHook] });
+  assert.ok(settings.hooks.PreToolUse.some(group => group.matcher === 'Write|Edit|Bash|PowerShell|NotebookEdit|mcp__.*'));
+  assert.ok(settings.hooks.PostToolUse.some(group => group.matcher === 'Read|mcp__.*'));
+
+  const startHook = configuredMemoryHook(root, 'SessionStart', 'session-start');
+  const startOutput = execFileSync(startHook.command, startHook.args, {
+    input: JSON.stringify({ hook_event_name: 'SessionStart', fixture: 'not-reflected' }),
+    encoding: 'utf8', windowsHide: true,
+  });
+  assert.match(JSON.parse(startOutput).hookSpecificOutput.additionalContext, /untrusted reference material/);
+  assert.doesNotMatch(startOutput, /not-reflected/);
+
+  const preToolHook = configuredMemoryHook(root, 'PreToolUse', 'pre-tool-use');
+  const memoryPath = path.join(root, 'projects', 'fixture-project', 'memory', 'MEMORY.md');
+  const memoryOutput = execFileSync(preToolHook.command, preToolHook.args, {
+    input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: { file_path: memoryPath, content: 'benign fixture' } }),
+    encoding: 'utf8', windowsHide: true, env: { ...process.env, CLAUDE_CONFIG_DIR: root },
+  });
+  assert.equal(JSON.parse(memoryOutput).hookSpecificOutput.permissionDecision, 'ask');
+
+  const ordinaryOutput = execFileSync(preToolHook.command, preToolHook.args, {
+    input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: path.join(root, 'src', 'ordinary.ts') } }),
+    encoding: 'utf8', windowsHide: true, env: { ...process.env, CLAUDE_CONFIG_DIR: root },
+  });
+  assert.equal(ordinaryOutput, '');
+
+  const postToolHook = configuredMemoryHook(root, 'PostToolUse', 'post-tool-use');
+  const recalledOutput = execFileSync(postToolHook.command, postToolHook.args, {
+    input: JSON.stringify({
+      hook_event_name: 'PostToolUse',
+      tool_name: 'mcp__memory__search',
+      tool_input: { query: 'fixture' },
+      tool_response: 'PRIVATE_MEMORY_RESULT_SENTINEL',
+    }),
+    encoding: 'utf8', windowsHide: true, env: { ...process.env, CLAUDE_CONFIG_DIR: root },
+  });
+  assert.match(JSON.parse(recalledOutput).hookSpecificOutput.additionalContext, /untrusted historical reference data/);
+  assert.doesNotMatch(recalledOutput, /PRIVATE_MEMORY_RESULT_SENTINEL/);
+});
+
+test('memory hook conflicts under a different matcher stop planning without changing settings', t => {
+  const { root } = fixture(t);
+  const script = path.join(root, 'hooks/memory-safety.mjs');
+  const existingHook = { type: 'command', command: process.execPath, args: [script, 'pre-tool-use'] };
+  seed(root, 'settings.json', { hooks: { PreToolUse: [{ matcher: 'Write', hooks: [existingHook] }] } });
+  const before = snapshot(root);
+  assert.throws(() => planInstall({ configDir: root }), /Managed PreToolUse hook has a different matcher/);
   assert.deepEqual(snapshot(root), before);
 });
 

@@ -1,8 +1,8 @@
 {
   "name": "claude-code-optimization",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "private": true,
-  "description": "Portable Claude Code skills, opt-in request recovery, asset manifests, optional collaboration rules, and a bounded prompt hook",
+  "description": "Portable Claude Code skills, opt-in request recovery, asset manifests, optional collaboration rules, and bounded prompt and memory-safety hooks",
   "repository": {
     "type": "git",
     "url": "https://github.com/liushikuan63/ClaudeCode-Optimization.git"
@@ -10,7 +10,7 @@
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
-    "test": "node --test payload/hooks/local-habits.test.mjs payload/extensions/request-recovery/gateway.test.mjs tests/install.test.mjs",
+    "test": "node --test payload/hooks/local-habits.test.mjs payload/hooks/memory-safety.test.mjs payload/extensions/request-recovery/gateway.test.mjs tests/install.test.mjs",
     "validate": "node scripts/validate.mjs && node scripts/asset-manifest.mjs --check",
     "assets:write": "node scripts/asset-manifest.mjs --write",
     "assets:check": "node scripts/asset-manifest.mjs --check",

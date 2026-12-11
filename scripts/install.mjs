@@ -8,6 +8,8 @@ import { KIT_ROOT, MAX_FILE_BYTES, PAYLOAD_FILES, RECOVERY_FILES, SKILLS, assert
 
 const BEGIN = '<!-- cc-workflow-kit:begin -->';
 const END = '<!-- cc-workflow-kit:end -->';
+const PRE_TOOL_USE_MATCHER = 'Write|Edit|Bash|PowerShell|NotebookEdit|mcp__.*';
+const POST_TOOL_USE_MATCHER = 'Read|mcp__.*';
 const normalize = value => process.platform === 'win32' ? path.resolve(value).toLowerCase() : path.resolve(value);
 
 function settingsFrom(before) {
@@ -41,13 +43,12 @@ function settingsFrom(before) {
   return settings;
 }
 
-function mergeHook(settings, root) {
-  const next = structuredClone(settings);
-  next.hooks ??= {};
-  next.hooks.UserPromptSubmit ??= [];
+function mergePromptHook(settings, root) {
+  const event = 'UserPromptSubmit';
   const script = inside(root, 'hooks/local-habits.mjs');
+  settings.hooks[event] ??= [];
   const matches = [];
-  for (const group of next.hooks.UserPromptSubmit) {
+  for (const group of settings.hooks[event]) {
     for (let index = 0; index < group.hooks.length; index++) {
       const hook = group.hooks[index];
       if (hook.type === 'command' && hook.args?.length === 1 && path.isAbsolute(hook.args[0]) && normalize(hook.args[0]) === normalize(script)) {
@@ -61,8 +62,46 @@ function mergeHook(settings, root) {
     const { group, index } = matches[0];
     group.hooks[index] = { ...group.hooks[index], ...desired };
   } else {
-    next.hooks.UserPromptSubmit.push({ hooks: [desired] });
+    settings.hooks[event].push({ hooks: [desired] });
   }
+}
+
+function mergeCommandHook(settings, event, script, args, matcher) {
+  settings.hooks[event] ??= [];
+  const matches = [];
+  for (const group of settings.hooks[event]) {
+    for (let index = 0; index < group.hooks.length; index++) {
+      const hook = group.hooks[index];
+      if (hook.args?.length && path.isAbsolute(hook.args[0]) && normalize(hook.args[0]) === normalize(script)) {
+        matches.push({ group, index });
+      }
+    }
+  }
+  if (matches.length > 1) throw new Error(`Duplicate kit hook entries for ${event}; resolve them before installation`);
+  const desired = { type: 'command', command: process.execPath, args, timeout: 3 };
+  if (matches.length) {
+    const { group, index } = matches[0];
+    if (group.matcher !== matcher) throw new Error(`Managed ${event} hook has a different matcher; review it before installation`);
+    const existing = group.hooks[index];
+    if (existing.type !== 'command' || existing.async === true || existing.once === true || existing.if !== undefined) {
+      throw new Error(`Managed ${event} hook has incompatible options; review it before installation`);
+    }
+    group.hooks[index] = { ...existing, ...desired };
+  } else {
+    const group = { hooks: [desired] };
+    if (matcher !== undefined) group.matcher = matcher;
+    settings.hooks[event].push(group);
+  }
+}
+
+function mergeHooks(settings, root) {
+  const next = structuredClone(settings);
+  next.hooks ??= {};
+  mergePromptHook(next, root);
+  const memoryScript = inside(root, 'hooks/memory-safety.mjs');
+  mergeCommandHook(next, 'SessionStart', memoryScript, [memoryScript, 'session-start']);
+  mergeCommandHook(next, 'PreToolUse', memoryScript, [memoryScript, 'pre-tool-use'], PRE_TOOL_USE_MATCHER);
+  mergeCommandHook(next, 'PostToolUse', memoryScript, [memoryScript, 'post-tool-use'], POST_TOOL_USE_MATCHER);
   return next;
 }
 
@@ -157,7 +196,7 @@ export function planInstall({ configDir, withRules = false, withRecovery = false
   const target = inside(root, 'settings.json');
   const before = image(target);
   const settings = settingsFrom(before);
-  const next = mergeHook(settings, root);
+  const next = mergeHooks(settings, root);
   const data = before && JSON.stringify(settings) === JSON.stringify(next)
     ? before.data : Buffer.from(JSON.stringify(next, null, 2) + '\n');
   entries.push({ relative: 'settings.json', target, before, data });

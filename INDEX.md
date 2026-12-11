@@ -1,17 +1,19 @@
 # ClaudeCode-Optimization Index
 
-This repository is a public source tree for an opt-in Claude Code toolkit. Start with the [README](README.md) for version downloads, release notes, tag-specific download steps, compatibility, installation, privacy boundaries, and test coverage.
+This repository is a public source tree for an opt-in Claude Code toolkit. Start with the [README](README.md) for version downloads, [change history](CHANGELOG.md), tag-specific download steps, compatibility, installation, privacy boundaries, and test coverage.
 
 ## Package inventory
 
 - [Complete file catalog](catalog.json) — asset path, category, installation mode, byte size, and SHA-256 for every managed file except the two generated manifests themselves.
 - [Skill manifest](skills-manifest.json) — the on-demand skills, their route names, and source files.
+- [CHANGELOG.md](CHANGELOG.md) — release highlights and the current unreleased candidate changes.
 - `npm run assets:check` verifies both generated manifests; `npm run assets:write` regenerates them from the package allowlist.
 - `npm run validate` checks the package structure and manifest freshness. `npm test` runs the offline regression suite.
 
 ## Skills
 
-- Evidence and continuity: `verify-before-claim`, `continuation-audit`, `capability-maintenance`.
+- Evidence, continuity, and memory safety: `verify-before-claim`, `continuation-audit`, `capability-maintenance`, `memory-safety`.
+- Request safety and platform refusals: `benign-request-triage`.
 - Safe changes: `safe-text`, `backup-retention`, `database-safety`, `development-delivery`.
 - Backend and contracts: `api-contracts`, `request-recovery`, `spring-mybatis`, `rust-engineering`.
 - Browser and performance: `browser-e2e`, `frontend-a11y`, `visual-detail`, `visual-parity`, `performance-evidence`.

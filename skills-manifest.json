@@ -1,6 +1,6 @@
 {
   "package_name": "claude-code-optimization",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "generated": "deterministic-from-package-bytes",
   "skills": [
     {
@@ -194,6 +194,26 @@
       "route": "capability-maintenance",
       "files": [
         "payload/skills/capability-maintenance/SKILL.md"
+      ]
+    },
+    {
+      "name": "memory-safety",
+      "tier": "on-demand",
+      "install": "copy-skill",
+      "route": "memory-safety",
+      "files": [
+        "payload/skills/memory-safety/SKILL.md"
+      ]
+    },
+    {
+      "name": "benign-request-triage",
+      "tier": "on-demand",
+      "install": "copy-skill",
+      "route": "benign-request-triage",
+      "files": [
+        "payload/skills/benign-request-triage/SKILL.md",
+        "payload/skills/benign-request-triage/references/examples.md",
+        "payload/skills/benign-request-triage/references/research-notes.md"
       ]
     }
   ]

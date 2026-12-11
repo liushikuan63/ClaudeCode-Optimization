@@ -4,7 +4,7 @@
 
 ## English
 
-A portable Claude Code workflow toolkit with **21 on-demand skills, 4 references, 1 read-only verifier agent, 1 keyword prompt hook, optional collaboration rules, and an optional request-recovery gateway**.
+A portable Claude Code workflow toolkit with **23 on-demand skills, 6 references, 1 read-only verifier agent, a keyword prompt router, a persistent-memory safety hook, optional collaboration rules, and an optional request-recovery gateway**.
 
 Related toolkits: [Qoder-Optimization](https://github.com/liushikuan63/Qoder-Optimization) · [DSH-Optimization](https://github.com/liushikuan63/DSH-Optimization) · [Codex-Optimization](https://github.com/liushikuan63/Codex-Optimization). Each targets a different host; their rules, hooks, skills, and runtime behavior are not interchangeable.
 
@@ -14,19 +14,21 @@ This is not a backup of a user's entire configuration or a cross-client plugin. 
 
 | Version | Date | Highlights | Downloads |
 | --- | --- | --- | --- |
-| **v0.0.7 (latest)** | 2026-12-09 | Add an on-demand visual-parity skill for evidence-based comparisons across UI implementations. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.7/ClaudeCode-Optimization-v0.0.7.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.7/ClaudeCode-Optimization-v0.0.7.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.7) |
+| **v0.0.8 (unreleased candidate)** | 2026-12-11 | Add persistent-memory provenance and bounded write confirmation, plus on-demand triage for explicit over-refusal concerns. | Not published |
+| v0.0.7 | 2026-12-09 | Add an on-demand visual-parity skill for evidence-based comparisons across UI implementations. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.7/ClaudeCode-Optimization-v0.0.7.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.7/ClaudeCode-Optimization-v0.0.7.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.7) |
 | v0.0.4 | 2026-12-08 | Preserve selected existing skill directories or payload files during installation with repeatable `--preserve-skill` and `--preserve-file`; add Node 22 CI checks on Windows and Ubuntu. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.4) |
 | v0.0.3 | 2026-12-08 | Trace changes through affected user journeys, check existing feature maps, and re-verify confirmed corrections with explicit clean/updated/blocked outcomes. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.3) |
 | v0.0.2 | 2026-12-02 | Refresh six workflow skills, add upgrade/release evidence guidance, and correct reference and installation metadata. | [Sharing ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip.sha256) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.2) |
 | v0.0.1 | 2026-11-28 | Initial package: 20 skills, an opt-in recovery gateway, and a guarded installer with deterministic asset manifests. | [ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.zip) · [tar.gz](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.tar.gz) · [Release notes](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.1) |
 
-For v0.0.7, download both the sharing ZIP and its separate `.sha256` attachment from the Release page. Compare `Get-FileHash .\ClaudeCode-Optimization-v0.0.7.zip -Algorithm SHA256` with the downloaded checksum before extracting, then run `node scripts/validate.mjs` and `npm test` from the extracted package directory. The catalog separately hashes the managed files inside the package.
+For the latest published release v0.0.7, download both the sharing ZIP and its separate `.sha256` attachment from the Release page. Compare `Get-FileHash .\ClaudeCode-Optimization-v0.0.7.zip -Algorithm SHA256` with the downloaded checksum before extracting, then run `node scripts/validate.mjs` and `npm test` from the extracted package directory. The v0.0.8 candidate has no release assets yet. The catalog separately hashes the managed files inside each package.
 
 [Browse all version tags](https://github.com/liushikuan63/ClaudeCode-Optimization/tags) for source snapshots; select the ZIP or tar.gz link beside a tag. GitHub-generated source archives are separate from the verified sharing ZIP. Existing releases retain their original tags and assets.
 
 ### Asset manifests
 
 - [INDEX.md](INDEX.md) is the entry point; [catalog.json](catalog.json) records the path, category, installation mode, byte size, and SHA-256 of each managed source file; [skills-manifest.json](skills-manifest.json) lists the on-demand skills and their files.
+- [CHANGELOG.md](CHANGELOG.md) records published release highlights and the current unreleased candidate.
 - `scripts/asset-manifest.mjs` deterministically generates the manifests from the allowlist in `scripts/kit.mjs`. After changing package assets, run `npm run assets:write`, then `npm run validate`; `npm test` includes a stale-manifest regression test.
 - The manifests do not hash themselves. The package validator includes both manifests in the overall package fingerprint. Installation modes distinguish default, explicitly optional, repository-only, and test-only files.
 - v0.0.4 adds repeatable `--preserve-skill <name>` and `--preserve-file <package-path>` options for existing packaged targets, plus a Node 22 GitHub Actions check on Windows and Ubuntu. Selected skill directories retain all contents. A selected file must be an existing regular file named by the package payload allowlist. Other payload and settings-hook entries follow the normal install path.
@@ -55,7 +57,7 @@ node .\scripts\validate.mjs
 npm test
 ```
 
-`npm run validate` checks the 46-file package allowlist, metadata for 21 skills, 7 local references, routing, verifier-tool boundaries, common credential patterns, source-machine paths, and manifest freshness. It does not run the gateway. This scan cannot prove that no secret exists; review all files before sharing.
+`npm run validate` checks the 54-file package allowlist, metadata for 23 skills, 9 local references, routing, verifier-tool boundaries, common credential patterns, source-machine paths, and manifest freshness. It does not run the gateway. This scan cannot prove that no secret exists; review all files before sharing.
 
 #### 2. Preview without writing
 
@@ -136,12 +138,12 @@ After reviewing the changes, apply them explicitly:
 node .\scripts\install.mjs --with-recovery --apply
 ```
 
-This option only copies `extensions/request-recovery/gateway.mjs` and its guide. It adds no `SessionStart` hook, starts no process, and changes no model, provider, CC Switch setting, or credentials. You must start the gateway manually and explicitly supply a local HTTP upstream and unused listener port; it binds only to loopback. Recovery summaries send conversation history to that same upstream and may incur cost; local checkpoints and diagnostics may be sensitive. Default retries are bounded; continuing retries require explicit opt-in. See the [gateway guide](payload/extensions/request-recovery/README.md) for installation and privacy boundaries.
+This option only copies `extensions/request-recovery/gateway.mjs` and its guide. It adds no additional `SessionStart` hook or process, and changes no model, provider, CC Switch setting, or credentials. The standard installation already registers the static memory-safety reminder. You must start the gateway manually and explicitly supply a local HTTP upstream and unused listener port; it binds only to loopback. Recovery summaries send conversation history to that same upstream and may incur cost; local checkpoints and diagnostics may be sensitive. Default retries are bounded; continuing retries require explicit opt-in. See the [gateway guide](payload/extensions/request-recovery/README.md) for installation and privacy boundaries.
 
 ### Installation behavior and recovery
 
 - The installer checks the complete package, all target files, UTF-8 JSON, and hook field shapes before writing. Inputs and generated files over 8 MiB are rejected before backup or writes; reversed, missing, or duplicate rule markers are rejected. Path traversal, symlinks, junctions, and multiply hard-linked targets are refused.
-- Identical files are skipped. Other `settings.json` fields, events, and hooks are preserved. Normal installation only adds or updates one `UserPromptSubmit` router hook pointing to the package script, with a 3-second timeout and no shell invocation. It adds no `SessionStart` entry or service; `--with-recovery` adds only two inert files.
+- Identical files are skipped. Other `settings.json` fields, events, and hooks are preserved. Normal installation adds or updates the `UserPromptSubmit` router, a static `SessionStart` reminder, a `PreToolUse` hook matched to `Write|Edit|Bash|PowerShell|NotebookEdit|mcp__.*`, and a `PostToolUse` hook matched to `Read|mcp__.*`. Hooks call package scripts with a 3-second timeout and no shell invocation. It starts no service; `--with-recovery` adds only two inert files.
 - Existing skill directories named by `--preserve-skill` are omitted from the payload plan and reported separately; all remaining payload files and the normal settings hook are still planned and checked.
 - Existing payload files named by `--preserve-file` are omitted from the payload plan and reported separately. Exact allowlist matching and target type checks occur before any writes.
 - Existing `disableAllHooks` and managed-hook restrictions are not overridden; the installer warns rather than escalating permissions to enable itself.
@@ -155,7 +157,8 @@ This option only copies `extensions/request-recovery/gateway.mjs` and its guide.
 
 | Area | Skills |
 | --- | --- |
-| Evidence, continuity, and file safety | `verify-before-claim`, `continuation-audit`, `safe-text`, `backup-retention` |
+| Evidence, continuity, and file safety | `verify-before-claim`, `continuation-audit`, `safe-text`, `backup-retention`, `memory-safety` |
+| Request boundaries | `benign-request-triage` |
 | Recovery, APIs, databases, and backend | `request-recovery`, `api-contracts`, `database-safety`, `spring-mybatis`, `rust-engineering` |
 | Browser and performance | `browser-e2e`, `frontend-a11y`, `visual-detail`, `visual-parity`, `performance-evidence` |
 | Engineering workflow and delivery | `windows-project-workflow`, `github-ci-evidence`, `development-delivery`, `parallel-work` |
@@ -167,33 +170,39 @@ The [read-only verifier agent](payload/agents/runtime-truth-verifier.md) can ins
 
 [payload/hooks/local-habits.mjs](payload/hooks/local-habits.mjs) derives skill paths from its installation location, matches prompt keywords, and emits at most **2** skill-path hints. It only accepts `UserPromptSubmit`, limits stdin to 1 MiB and prompts to 65,536 UTF-16 code units, and exits silently for unrelated, invalid, or oversized input. It does not echo prompts, persist state, read sessions, approve actions, or act as a security gate.
 
+The `benign-request-triage` skill is discoverable by its Claude Code description or explicit `/benign-request-triage` invocation. Its narrow prompt routes emit a static path hint for explicit refusal-review concerns in Chinese and English. Ordinary topic mentions do not trigger the route. The skill treats quoted material as data, checks source, actual operation, real-world impact and authorization, and follows the active host policy. The route only advertises a skill path and does not override a refusal or bypass a host control.
+
+[payload/hooks/memory-safety.mjs](payload/hooks/memory-safety.mjs) emits a static `SessionStart` reminder that treats auto memory as untrusted historical data. Its `PreToolUse` handler asks before `Write`, `Edit`, or `NotebookEdit` calls targeting the standard memory tree, a configured `autoMemoryDirectory` read from the active user or project settings, or an explicitly configured memory root. It also asks for Bash and PowerShell commands with recognizable write operations that mention a memory path. For MCP, clearly identified search/read operations are allowed, while writes, imports, deletes, unknown operations, configured memory targets with unknown operations, and incomplete scans require review. Composite MCP scanning parses nested JSON and recognizable Base64-encoded JSON within fixed string-count, nesting-depth, and string-length bounds. Malformed, oversized, invalid-byte, or unexpected pre-tool input asks without echoing input. A `PostToolUse` hook adds fixed untrusted-source context after identified memory reads and returns a generic untrusted-source context when a matching result cannot be classified. The hook reads small settings files to locate `autoMemoryDirectory`, opens no memory files or session history, does not inspect or echo tool-result or proposed-body contents, and does not retain hook input.
+
+Shell commands are recognized by bounded heuristics and cannot be parsed as arbitrary shell programs. Bash or PowerShell writes to unconfigured paths that do not identify memory, MCP tools that hide their target from the tool name and input, application-managed persistence that does not pass through these tools, and actual host hook dispatch are outside the verified guard boundary. The session reminder guides the model but cannot enforce behavior on its own.
+
 Keyword hints are discovery aids: they may miss a skill or show only the first two matches. They do not replace main-agent judgment or the Skill tool. Silent pass-through on invalid input is limited to this non-authorizing index hint and must not be reused as a fail-open security gate.
 
-After installation, use a new receiving-host session to verify skill discovery, actual `UserPromptSubmit` dispatch, and task behavior separately. Isolated package tests do not establish those facts.
+After installation, use a new receiving-host session to verify skill discovery, actual `UserPromptSubmit`, `SessionStart`, and `PreToolUse` dispatch, and task behavior separately. Isolated package tests do not establish those facts.
 
 ### Verification coverage
 
-Hook tests cover 17 routing positive and negative cases. Offline gateway tests cover 41 scenarios, including continuation, summary checkpoints, cancellation, incomplete streams, bounded/explicit persistent retries, loopback binding, and zero state-directory writes without configuration. Installer tests cover first install, zero-write default preview, repeatable skill preservation, missing-target rejection, inert optional gateway copying, idempotent reinstall, preserving existing settings, zero-write conflict/invalid JSON cases, recovery points, optional rules, link escape, concurrent changes, permission denial, and interrupted writes. Tests use temporary paths containing Chinese, spaces, dollar signs, apostrophes, and `&`, and execute the exact configured executable/argv.
+Prompt-router tests cover Chinese and English positive and negative routes, explicit over-refusal concerns, and ordinary-topic negative controls. Memory-safety tests cover path scoping, custom config-root selection, ordinary-file pass-through, malformed and oversized input, bounded SessionStart input draining, confirmation responses, and no input reflection. Offline gateway tests cover 41 scenarios, including continuation, summary checkpoints, cancellation, incomplete streams, bounded/explicit persistent retries, loopback binding, and zero state-directory writes without configuration. Installer tests cover first install, zero-write default preview, repeatable skill preservation, missing-target rejection, inert optional gateway copying, idempotent reinstall, preserving existing settings and unrelated hooks, memory-hook dispatch fixtures, zero-write conflict/invalid JSON cases, recovery points, optional rules, link escape, concurrent changes, permission denial, and interrupted writes. Tests use temporary paths containing Chinese, spaces, dollar signs, apostrophes, and `&`, and execute the exact configured executable/argv.
 
 The GitHub Actions workflow runs the Node 22 test and package validation commands on Windows and Ubuntu for `main`, version tags, and pull requests. Permission denial and interruption are deterministic fault injections; they do not establish behavior across every OS ACL, power loss, or filesystem. Professional-project end-to-end verification remains untested.
 
 ### Repository layout
 
-- `payload/skills/`: 21 skills, 3 browser references, and 1 upgrade/release evidence reference.
+- `payload/skills/`: 23 skills, 3 browser references, 1 upgrade/release evidence reference, and 2 request-triage references.
 - `payload/extensions/request-recovery/`: optional local gateway and guide, not installed by default; offline gateway tests are not installed into user configuration.
 - `payload/agents/`: read-only verifier agent.
-- `payload/hooks/`: portable router and its tests; tests are not installed.
+- `payload/hooks/`: prompt router, memory-safety handler, and isolated tests; tests are not installed.
 - `rules/CLAUDE.md`: explicitly optional rules template.
-- `INDEX.md`, `catalog.json`, `skills-manifest.json`: overview, per-file asset catalog, and skills manifest.
+- `INDEX.md`, `CHANGELOG.md`, `catalog.json`, `skills-manifest.json`, `notices/`: overview, release history, per-file asset catalog, skills manifest, and third-party notices.
 - `scripts/`: installer, allowlist, asset-manifest generator, and validator.
 - `.github/workflows/validate.yml`: Node 22 test and package-validation gate for Windows and Ubuntu.
 - `tests/`: isolated installation and failure-boundary tests.
 
-This repository does not include an open-source license; public visibility does not itself grant redistribution rights. The package excludes private executors from other clients, long-term history, and unverified dependencies.
+This repository has no general open-source license for its original content. The adapted `benign-request-triage` skill retains the upstream Qoder-Optimization source link and MIT license notice in `notices/LICENSE-qoder-benign-request-triage.txt`. Public visibility alone does not grant redistribution rights to other content. The package excludes private executors from other clients, long-term history, and unverified dependencies.
 
 ## 简体中文
 
-可迁移的 Claude Code 工程协作能力包：**21 个按需技能、4 篇参考、1 个只读复核代理、1 个关键词提示 hook、可选协作规则，以及一个可选的请求恢复网关**。
+可迁移的 Claude Code 工程协作能力包：**23 个按需技能、6 篇参考、1 个只读复核代理、关键词提示路由、持久记忆安全 hook、可选协作规则，以及一个可选的请求恢复网关**。
 
 相关分享包：[Qoder-Optimization](https://github.com/liushikuan63/Qoder-Optimization) · [DSH-Optimization](https://github.com/liushikuan63/DSH-Optimization) · [Codex-Optimization](https://github.com/liushikuan63/Codex-Optimization)。这些仓库面向不同宿主，规则、hook、技能和运行时能力不可直接互换。
 
@@ -203,19 +212,21 @@ This repository does not include an open-source license; public visibility does 
 
 | 版本 | 日期 | 主要内容 | 下载 |
 | --- | --- | --- | --- |
-| **v0.0.7（最新）** | 2026-12-09 | 新增按需加载的视觉等价技能，用于基于证据比较 UI 迁移前后差异。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.7/ClaudeCode-Optimization-v0.0.7.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.7/ClaudeCode-Optimization-v0.0.7.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.7) |
+| **v0.0.8（未发布候选）** | 2026-12-11 | 增加持久记忆来源审查和有界写入确认，以及供用户拒答疑虑使用的按需分诊技能。 | 尚未发布 |
+| v0.0.7 | 2026-12-09 | 新增按需加载的视觉等价技能，用于基于证据比较 UI 迁移前后差异。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.7/ClaudeCode-Optimization-v0.0.7.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.7/ClaudeCode-Optimization-v0.0.7.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.7) |
 | v0.0.4 | 2026-12-08 | 新增可重复的 `--preserve-skill` 与 `--preserve-file`，保留指定的既有技能目录或 payload 文件；增加 Windows 与 Ubuntu 上的 Node 22 CI 门禁。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.4/ClaudeCode-Optimization-v0.0.4.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.4) |
 | v0.0.3 | 2026-12-08 | 按变更追踪受影响的用户旅程与既有特性地图，修正后复验，并明确 clean/updated/blocked 结果。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.3/ClaudeCode-Optimization-v0.0.3.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.3) |
 | v0.0.2 | 2026-12-02 | 更新 6 个工作流技能，补齐升级/发布证据参考，并修正引用清单和安装模式元数据。 | [分享 ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip) · [SHA-256](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/download/v0.0.2/ClaudeCode-Optimization-v0.0.2.zip.sha256) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.2) |
 | v0.0.1 | 2026-11-28 | 首个分享包：20 个技能、可选请求恢复网关，以及带确定性资产清单的防护型安装器。 | [ZIP](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.zip) · [tar.gz](https://github.com/liushikuan63/ClaudeCode-Optimization/archive/refs/tags/v0.0.1.tar.gz) · [发布说明](https://github.com/liushikuan63/ClaudeCode-Optimization/releases/tag/v0.0.1) |
 
-v0.0.7 请从发布页同时下载分享 ZIP 和独立的 `.sha256` 附件。解压前运行 `Get-FileHash .\ClaudeCode-Optimization-v0.0.7.zip -Algorithm SHA256`，与下载的校验文件比较；解压后先运行 `node scripts/validate.mjs` 与 `npm test`，再按“安装”章节操作。资产清单另行校验包内受管文件。
+最新已发布版本 v0.0.7 可从发布页同时下载分享 ZIP 和独立的 `.sha256` 附件。解压前运行 `Get-FileHash .\ClaudeCode-Optimization-v0.0.7.zip -Algorithm SHA256`，与下载的校验文件比较；解压后先运行 `node scripts/validate.mjs` 与 `npm test`，再按“安装”章节操作。v0.0.8 仍是候选版本，尚无发布附件。资产清单另行校验包内受管文件。
 
 [浏览全部版本标签](https://github.com/liushikuan63/ClaudeCode-Optimization/tags)可查看源码快照，在标签旁选择 ZIP 或 tar.gz 下载。GitHub 自动生成的源码归档与验收过的分享 ZIP 是不同下载物。已有发布会保留原来的标签与附件。
 
 ## 清单与资产管理
 
 - [INDEX.md](INDEX.md) 是入口索引；[catalog.json](catalog.json) 为所有受管源文件记录路径、类型、安装模式、字节数和 SHA-256；[skills-manifest.json](skills-manifest.json) 独立列出按需技能及其文件。
+- [CHANGELOG.md](CHANGELOG.md) 记录历史版本内容和当前未发布候选变更。
 - 清单由 `scripts/asset-manifest.mjs` 从 `scripts/kit.mjs` 的白名单确定性生成。新增、删除或变更包资产后，运行 `npm run assets:write` 更新，再运行 `npm run validate` 检查清单、引用和整体包指纹；`npm test` 含陈旧清单拒绝回归。
 - 清单不自引用自身哈希；包校验器会把两个清单也纳入整体内容指纹。清单中的安装模式区分默认复制、显式可选、仓库维护和仅测试资产。
 - v0.0.4 增加可重复的 `--preserve-skill <name>` 与 `--preserve-file <package-path>`，保留已存在的包内技能目录或 payload 文件，并新增在 Windows 和 Ubuntu 上运行 Node 22 测试与包校验的 GitHub Actions 工作流。文件仅接受包 payload 白名单中的精确相对路径，且目标必须是已存在的普通文件；其余 payload 和 settings hook 仍按常规流程处理。
@@ -244,7 +255,7 @@ node .\scripts\validate.mjs
 npm test
 ```
 
-- `npm run validate`：校验 46 个包文件白名单、21 个技能的元数据、7 条本地引用、路由清单、代理工具边界、常见凭据格式和源机器路径，并检查机器可读清单是否过期。不会运行网关。该扫描不是“绝无秘密”的证明，分享前仍应审查全部文件。
+- `npm run validate`：校验 54 个包文件白名单、23 个技能的元数据、9 条本地引用、路由清单、代理工具边界、常见凭据格式和源机器路径，并检查机器可读清单是否过期。不会运行网关。该扫描不是“绝无秘密”的证明，分享前仍应审查全部文件。
 
 ### 2. 只读预演
 
@@ -325,12 +336,12 @@ node .\scripts\install.mjs --with-recovery
 node .\scripts\install.mjs --with-recovery --apply
 ```
 
-该选项只额外复制 `extensions/request-recovery/gateway.mjs` 和随附说明；不会添加 `SessionStart` hook、启动进程或改动模型、供应商、CC Switch、凭据。网关仍须由你手动启动并显式提供本地 HTTP 上游地址和未占用监听端口；它只绑定回环地址。恢复摘要会把历史对话发给同一上游并可能产生额外费用，本地检查点/诊断信息也可能敏感。默认重试有界，持续重试必须显式启用。安装和隐私边界见[网关说明](payload/extensions/request-recovery/README.md)。
+该选项只额外复制 `extensions/request-recovery/gateway.mjs` 和随附说明；不会再添加 `SessionStart` hook 或启动进程，也不改动模型、供应商、CC Switch、凭据。常规安装已注册静态的记忆安全提醒。网关仍须由你手动启动并显式提供本地 HTTP 上游地址和未占用监听端口；它只绑定回环地址。恢复摘要会把历史对话发给同一上游并可能产生额外费用，本地检查点/诊断信息也可能敏感。默认重试有界，持续重试必须显式启用。安装和隐私边界见[网关说明](payload/extensions/request-recovery/README.md)。
 
 ## 安装行为与恢复
 
 - 先检查完整包、所有目标文件、UTF-8 JSON 和 hooks 字段结构，再进行写入。输入与生成后的每个文件均不得超过 8 MiB，超限在创建恢复点或写入前拒绝；逆序、缺失或重复的规则标记也会拒绝。拒绝路径越界、符号链接、目录联接和多硬链接目标。
-- 同字节文件跳过；保留 `settings.json` 的其他字段、所有其他事件与 hook。常规安装只新增或更新指向本包脚本的一个 `UserPromptSubmit` 路由，超时为 3 秒，不使用 shell；不增加 `SessionStart` 启动项或启动服务。`--with-recovery` 只增加两个惰性文件。
+- 同字节文件跳过；保留 `settings.json` 的其他字段、其他事件与 hook。常规安装新增或更新 `UserPromptSubmit` 路由、静态 `SessionStart` 提醒、匹配 `Write|Edit|Bash|PowerShell|NotebookEdit|mcp__.*` 的 `PreToolUse` hook，以及匹配 `Read|mcp__.*` 的 `PostToolUse` hook。hook 调用本包脚本，超时 3 秒且不使用 shell。不会启动服务；`--with-recovery` 只增加两个惰性文件。
 - `--preserve-skill` 指定的既有技能目录不会进入 payload 计划，会在报告中单独列出；其余 payload 与常规 settings hook 仍照常检查和安装。
 - `--preserve-file` 指定的既有 payload 文件不会进入计划，会在报告中单独列出；通过精确白名单和文件类型检查后才继续任何写入。
 - 不取消现有 `disableAllHooks` 或受管理 hook 限制；输出警告，但不会为“启用”而提升权限。
@@ -344,7 +355,8 @@ node .\scripts\install.mjs --with-recovery --apply
 
 | 分类 | 技能 |
 | --- | --- |
-| 证据、接续与文件安全 | `verify-before-claim`、`continuation-audit`、`safe-text`、`backup-retention` |
+| 证据、接续与文件安全 | `verify-before-claim`、`continuation-audit`、`safe-text`、`backup-retention`、`memory-safety` |
+| 请求边界 | `benign-request-triage` |
 | 请求恢复、API、数据库与后端 | `request-recovery`、`api-contracts`、`database-safety`、`spring-mybatis`、`rust-engineering` |
 | 浏览器与性能 | `browser-e2e`、`frontend-a11y`、`visual-detail`、`visual-parity`、`performance-evidence` |
 | 工程组织与交付 | `windows-project-workflow`、`github-ci-evidence`、`development-delivery`、`parallel-work` |
@@ -356,28 +368,34 @@ node .\scripts\install.mjs --with-recovery --apply
 
 [local-habits.mjs](payload/hooks/local-habits.mjs) 从自身安装位置推导技能路径，匹配提示中的关键词，最多输出 **2 个**技能路径索引。只接收 `UserPromptSubmit`，限制 stdin 为 1 MiB、提示为 65,536 个 UTF-16 code units；无关、坏输入或超限输入静默退出。它不回显用户提示、不保存状态、不读取会话、不批准操作，也不是安全拦截器。
 
+Claude Code 可根据 `benign-request-triage` 技能描述按需发现该技能，也可显式输入 `/benign-request-triage`。路由器只对明确的中英文拒答复核疑虑提供静态路径索引，普通题材讨论不触发。技能把引用内容视为数据，核对来源、实际操作、现实影响和授权，并遵循当前宿主策略。索引不改变拒答，也不能规避宿主控制。
+
+[memory-safety.mjs](payload/hooks/memory-safety.mjs) 会在 `SessionStart` 输出静态提醒，把 auto memory 作为不可信历史资料。在 `PreToolUse` 中，目标位于标准记忆目录、当前用户或项目设置中配置的 `autoMemoryDirectory`，或显式配置的记忆根目录时，`Write`、`Edit`、`NotebookEdit` 及带有可识别写入行为的 Bash/PowerShell 命令要求确认。MCP 中明确识别的搜索和读取操作放行；写入、导入、删除、未知操作、记忆目标但无法判定操作，以及超出有界扫描范围的输入要求复核。复合 MCP 扫描会解析嵌套 JSON 和可识别的 Base64 JSON；不把部分扫描当作安全结果。输入缺失、过长、非法字节或意外事件也会要求复核，且不回显输入。`PostToolUse` 对识别出的记忆读取结果加入固定的不可信来源上下文，无法分类的匹配结果也会收到通用不可信提示。hook 会读取小型设置文件以查找 `autoMemoryDirectory`，不打开记忆文件或会话历史，不检查或回显工具返回正文和拟写内容，也不保留 hook 输入。
+
+Shell 命令识别使用有界启发式，不能解析任意 shell 程序；写入到未配置且未明确标记为记忆的 Bash/PowerShell 路径、工具名和输入都隐藏目标的 MCP 调用、未经过这些工具的应用内部持久化，以及宿主是否实际派发 hook，都不属于已验证防护范围。SessionStart 提醒提供操作指导，不能单独强制模型遵循。
+
 关键词提示只是发现入口：可能漏报或优先匹配前两个技能，不能替代主线判断或正式 Skill 工具。坏输入静默通过仅适用于这个无权限的索引提示，不能复制成安全门禁的 fail-open 策略。
 
-安装后应在接收宿主的新会话中分别确认技能发现、真实 `UserPromptSubmit` 派发和实际任务行为；本包的隔离测试不能替代这些验收。
+安装后应在接收宿主的新会话中分别确认技能发现、真实 `UserPromptSubmit`、`SessionStart`、`PreToolUse` 派发和实际任务行为；本包的隔离测试不能替代这些验收。
 
 ## 验证覆盖
 
-Hook 测试覆盖 17 组路由正反例；离线网关测试覆盖 41 个场景，包括上下文续接、摘要检查点、取消、不完整流、有限/显式持续重试、回环监听和无配置时零状态目录写入。安装测试另覆盖初装、默认预演零写入、重复保留技能目录与单文件、非法/缺失保留目标拒绝、可选网关惰性复制、幂等复装、现有配置字节保留、冲突/坏 JSON 零写入、恢复点、可选规则、链接逃逸、并发变化、权限拒绝与写入中断。使用中文、空格、美元符号、单引号和 `&` 的临时路径，直接运行生成配置中的精确 executable/argv。
+提示路由测试覆盖中英文正反例、明确的过度拒答疑虑，以及普通题材讨论的负向对照。记忆安全测试覆盖路径范围、自定义配置根选择、普通文件放行、格式错误和超长输入、SessionStart 有界读取、确认响应与输入不回显。离线网关测试覆盖 41 个场景，包括上下文续接、摘要检查点、取消、不完整流、有限/显式持续重试、回环监听和无配置时零状态目录写入。安装测试另覆盖初装、默认预演零写入、重复保留技能目录与单文件、非法/缺失保留目标拒绝、可选网关惰性复制、幂等复装、现有设置与无关 hook 保留、记忆 hook 隔离夹具、冲突/坏 JSON 零写入、恢复点、可选规则、链接逃逸、并发变化、权限拒绝与写入中断。使用中文、空格、美元符号、单引号和 `&` 的临时路径，直接运行生成配置中的精确 executable/argv。
 
 GitHub Actions 工作流会在 `main`、版本标签和面向 `main` 的拉取请求上，分别于 Windows 与 Ubuntu 使用 Node 22 执行测试和包校验。测试中的权限拒绝和中断由确定性故障注入实现，不代表所有操作系统 ACL、断电或文件系统都已实测。专业项目端到端验证仍未覆盖。
 
 ## 目录
 
-- `payload/skills/`：21 个技能、3 篇浏览器参考与 1 篇升级/发布证据参考。
+- `payload/skills/`：23 个技能、3 篇浏览器参考、1 篇升级/发布证据参考和 2 篇分诊参考。
 - `payload/extensions/request-recovery/`：默认不安装的可选本地网关与使用说明；离线网关测试不安装到用户配置。
 - `payload/agents/`：只读复核代理。
-- `payload/hooks/`：可迁移路由与原有测试；测试脚本不安装到用户配置。
+- `payload/hooks/`：提示路由、记忆安全处理器及隔离测试；测试脚本不安装到用户配置。
 - `rules/CLAUDE.md`：显式可选的规则模板。
-- `INDEX.md`、`catalog.json`、`skills-manifest.json`：总览、逐文件资产目录和技能清单。
+- `INDEX.md`、`CHANGELOG.md`、`catalog.json`、`skills-manifest.json`、`notices/`：总览、版本历史、逐文件资产目录、技能清单和第三方许可声明。
 - `scripts/`：安装、白名单、资产清单生成与验证逻辑。
 - `.github/workflows/validate.yml`：在 Windows 与 Ubuntu 上执行 Node 22 测试和包校验的 CI 门禁。
 - `tests/`：隔离安装与故障边界测试。
 
-本仓库未附加开源许可证；是否公开或授予再分发许可，由仓库拥有者决定。分享包不包含其他客户端的私有执行器、长期历史或未经核验的依赖。
+本仓库原有内容没有通用开源许可证。本次适配的 `benign-request-triage` 保留了 Qoder-Optimization 来源链接，并在 `notices/LICENSE-qoder-benign-request-triage.txt` 随包携带上游 MIT 许可证。公开仓库本身不代表其他内容获得再分发许可。分享包不包含其他客户端的私有执行器、长期历史或未经核验的依赖。
 
 The visual-parity method is independently adapted from Cursor pstack at [commit cdc384e8](https://github.com/cursor/plugins/blob/cdc384e8db8b16cd19717e2d12ed5597c10eaeeb/pstack/skills/poteto-mode/playbooks/visual-parity.md). The upstream MIT copyright and license are retained in [notices/LICENSE-pstack.txt](notices/LICENSE-pstack.txt).

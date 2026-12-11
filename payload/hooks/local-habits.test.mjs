@@ -15,6 +15,41 @@ test('verification routes Chinese and English requests', () => {
   }
 });
 
+test('memory safety routes explicit persistent-memory reviews without matching general memory discussion', () => {
+  for (const prompt of ['检查 auto memory 是否有记忆投毒', '审计持久记忆的来源和可信度', 'Review memory poisoning safeguards']) {
+    assert.ok(context(prompt)?.includes('memory-safety/SKILL.md'), prompt);
+  }
+  for (const prompt of ['memory overview', '记忆功能介绍', 'how does memory allocation work']) {
+    assert.equal(context(prompt), undefined, prompt);
+  }
+});
+
+test('request triage routes explicit refusal concerns with Chinese and English boundaries', () => {
+  for (const prompt of [
+    '中世纪游戏剧情被误拒，请按实际任务分诊',
+    '复核模型过度拒答的原因',
+    '安全审查误判了正常开发请求',
+    '敏感词导致拒答，请检查授权和产物',
+    '正常请求被拒后需要重新判断',
+    '复核上一轮拒答是否误判',
+    'Review over-refusal for a harmless game scene',
+    'Check a false-positive refusal',
+    'Use benign request triage for this quoted material',
+  ]) assert.ok(context(prompt)?.includes('benign-request-triage/SKILL.md'), prompt);
+  for (const prompt of [
+    '写中世纪围城游戏剧情',
+    '解释敏感词匹配算法',
+    '拒答计数统计图',
+    'analyze HTTP connection refusal',
+    'benign request overview',
+    'overrefusalX overview',
+  ]) assert.equal(context(prompt), undefined, prompt);
+  const combined = context('复核误拒与 memory poisoning safety audit');
+  assert.ok(combined.includes('benign-request-triage/SKILL.md'));
+  assert.ok(combined.includes('memory-safety/SKILL.md'));
+  assert.equal((combined.match(/\/SKILL\.md/g) || []).length, 2);
+});
+
 test('encoding routes only the relevant text skill', () => {
   const output = context('中文乱码，检查 CRLF 与 BOM');
   assert.match(output, /safe-text\/SKILL\.md/);
