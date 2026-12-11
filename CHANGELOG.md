@@ -2,6 +2,7 @@
 
 ## v0.0.8 (2026-12-11)
 
+- Keep ordinary MCP file operations allowed when their absolute path belongs to another platform and does not lexically match a configured memory root.
 - Add the on-demand `memory-safety` skill and a `SessionStart` reminder about the provenance of auto memory. `PostToolUse` adds a fixed untrusted-source reminder after recognized memory reads and searches, with a generic reminder for unclassifiable matching results.
 - The `PreToolUse` guard covers `Write|Edit|Bash|PowerShell|NotebookEdit|mcp__.*`. It asks before recognized writes under standard or configured memory roots, including `autoMemoryDirectory` from user and project settings. The installer preserves unrelated hooks and settings.
 - Explicit memory MCP reads and searches proceed. Memory mutations, unknown memory operations, and incomplete bounded scans ask for confirmation. Composite calls support nested JSON and recognizable Base64 JSON. Malformed or oversized pre-tool input also asks for confirmation.

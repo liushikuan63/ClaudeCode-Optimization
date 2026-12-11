@@ -264,6 +264,19 @@ test('ordinary MCP mutations and memory-named record values pass without a decis
   }
 });
 
+test('cross-platform configured roots continue checking later roots', { skip: process.platform === 'win32' }, () => {
+  const result = inspectMemoryWrite({
+    hook_event_name: 'PreToolUse',
+    tool_name: 'mcp__filesystem__write_file',
+    tool_input: { path: 'C:\\repo\\src\\ordinary.ts', content: 'fixture' },
+  }, {
+    homeDirectory: 'C:\\Users\\Fixture',
+    env: {},
+    memoryRoots: ['C:\\Fixture\\durable-notes', 'C:\\repo\\src'],
+  });
+  assert.equal(ask(result), 'ask');
+});
+
 test('explicit MCP memory searches and reads do not ask for write authorization', () => {
   for (const input of [
     { tool_name: 'mcp__memory__search', tool_input: { query: 'preferences' } },

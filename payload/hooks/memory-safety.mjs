@@ -191,6 +191,10 @@ function matchesConfiguredMemoryPath(filePath, customRoots) {
     const resolvedRoot = absolutePath(root);
     if (!resolvedRoot || target.windows !== resolvedRoot.windows) continue;
     if (pathWithin(target.value, resolvedRoot.value)) return true;
+    // Lexical matching covers configured paths from another platform. Their
+    // filesystem links cannot be resolved here, so skip canonicalization for
+    // this root and continue checking the remaining configured roots.
+    if (target.windows !== (process.platform === 'win32')) continue;
     const canonicalTarget = canonicalPath(target.value, target.api);
     const canonicalRoot = canonicalPath(resolvedRoot.value, resolvedRoot.api);
     if (canonicalTarget && canonicalRoot && pathWithin(canonicalTarget, canonicalRoot)) return true;

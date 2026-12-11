@@ -39,8 +39,8 @@
       "path": "CHANGELOG.md",
       "category": "metadata",
       "install": "repository-only",
-      "bytes": 2439,
-      "sha256": "1f7556bf613c95c852b207daa8bba7546444af7d09b5e3f4ee64210377470ccb"
+      "bytes": 2591,
+      "sha256": "ae8ef9c1e7cf43ee34b1826cf7ce8436dfd381bb7022d449f956ba63e89fee6f"
     },
     {
       "path": "INDEX.md",
@@ -123,15 +123,15 @@
       "path": "payload/hooks/memory-safety.mjs",
       "category": "hook",
       "install": "default",
-      "bytes": 23489,
-      "sha256": "ea5ed86c68e9951be46f128ba06d1109b64f9fa000f53b44e8928784492ed578"
+      "bytes": 23784,
+      "sha256": "b1e0a18a92382c98f682eebdc902fec9162ba48fe7350bfbddc178a5beacfc7c"
     },
     {
       "path": "payload/hooks/memory-safety.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 24445,
-      "sha256": "72a727cbfea11bf2a70a6f9037c54807d12bd5055e5c0398f5021c13e989af35"
+      "bytes": 24932,
+      "sha256": "e8acbc3e5f0547faea2f1af44fe727ce8e0ef3b6a47e0c1e08c708d35023ea01"
     },
     {
       "path": "payload/skills/api-contracts/SKILL.md",
