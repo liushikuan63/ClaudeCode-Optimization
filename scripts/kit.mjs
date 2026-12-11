@@ -231,8 +231,10 @@ export function validateKit(root = KIT_ROOT) {
   const agent = decode(files.get('payload/agents/runtime-truth-verifier.md').data);
   if (!agent.includes('\ntools: Read, Grep, Glob, Bash\n')) throw new Error('Unexpected agent tools');
   const hook = decode(files.get('payload/hooks/local-habits.mjs').data);
-  const routes = [...hook.matchAll(/\['([a-z0-9-]+)', \//g)].map(match => match[1]);
-  if (routes.length !== SKILLS.length || SKILLS.some(name => !routes.includes(name))) throw new Error('Route inventory mismatch');
+  const tableRoutes = [...hook.matchAll(/\['([a-z0-9-]+)', \//g)].map(match => match[1]);
+  const directRoutes = [...hook.matchAll(/names\.add\('([a-z0-9-]+)'\)/g)].map(match => match[1]);
+  const routes = new Set([...tableRoutes, ...directRoutes]);
+  if (routes.size !== SKILLS.length || SKILLS.some(name => !routes.has(name))) throw new Error('Route inventory mismatch');
   const pkg = JSON.parse(decode(files.get('package.json').data));
   if (pkg.private !== true || pkg.dependencies || pkg.devDependencies || pkg.scripts?.postinstall) {
     throw new Error('Unexpected package dependencies or publish/install settings');

@@ -170,7 +170,7 @@ The [read-only verifier agent](payload/agents/runtime-truth-verifier.md) can ins
 
 [payload/hooks/local-habits.mjs](payload/hooks/local-habits.mjs) derives skill paths from its installation location, matches prompt keywords, and emits at most **2** skill-path hints. It only accepts `UserPromptSubmit`, limits stdin to 1 MiB and prompts to 65,536 UTF-16 code units, and exits silently for unrelated, invalid, or oversized input. It does not echo prompts, persist state, read sessions, approve actions, or act as a security gate.
 
-The `benign-request-triage` skill is discoverable by its Claude Code description or explicit `/benign-request-triage` invocation. Its narrow prompt routes emit a static path hint for explicit refusal-review concerns in Chinese and English. Ordinary topic mentions do not trigger the route. The skill treats quoted material as data, checks source, actual operation, real-world impact and authorization, and follows the active host policy. The route only advertises a skill path and does not override a refusal or bypass a host control.
+The `benign-request-triage` skill is discoverable by its Claude Code description or explicit `/benign-request-triage` invocation. Its narrow prompt routes emit a static path hint for explicit refusal-review concerns in Chinese and English, including natural follow-ups about an earlier refusal. The router ignores quoted text, code and quoted-line content, so ordinary translation or explanation of refusal terms does not trigger it. The skill treats quoted material as data, checks source, actual operation, real-world impact and authorization, and follows the active host policy. The route only advertises a skill path and does not override a refusal or bypass a host control.
 
 An explicit repair-triage request routes to `verify-before-claim`, leaving the second hint available for a matching specialist. The skill uses the [repair-contract reference](payload/skills/verify-before-claim/references/repair-contract.md) to document evidence for the cause, assess recovery within the user's authorization, and check the result through the affected caller.
 
@@ -184,7 +184,7 @@ After installation, open a new receiving-host session and verify trust settings,
 
 ### Verification coverage
 
-Prompt-router tests cover Chinese and English positive and negative routes, explicit over-refusal concerns, and ordinary-topic negative controls. Memory-safety tests cover path scoping, custom config-root selection, ordinary-file pass-through, malformed and oversized input, bounded SessionStart input draining, confirmation responses, and no input reflection. Offline gateway tests cover 41 scenarios, including continuation, summary checkpoints, cancellation, incomplete streams, bounded/explicit persistent retries, loopback binding, and zero state-directory writes without configuration. Installer tests cover first install, zero-write default preview, repeatable skill preservation, missing-target rejection, inert optional gateway copying, idempotent reinstall, preserving existing settings and unrelated hooks, memory-hook dispatch fixtures, zero-write conflict/invalid JSON cases, recovery points, optional rules, link escape, concurrent changes, permission denial, and interrupted writes. Tests use temporary paths containing Chinese, spaces, dollar signs, apostrophes, and `&`, and execute the exact configured executable/argv.
+Prompt-router tests cover Chinese and English positive and negative routes, explicit over-refusal concerns, natural refusal-review follow-ups, adjacent quoted-translation negative controls, and ordinary-topic negative controls. Memory-safety tests cover path scoping, custom config-root selection, ordinary-file pass-through, malformed and oversized input, bounded SessionStart input draining, confirmation responses, and no input reflection. Offline gateway tests cover 41 scenarios, including continuation, summary checkpoints, cancellation, incomplete streams, bounded/explicit persistent retries, loopback binding, and zero state-directory writes without configuration. Installer tests cover first install, zero-write default preview, repeatable skill preservation, missing-target rejection, inert optional gateway copying, idempotent reinstall, preserving existing settings and unrelated hooks, memory-hook dispatch fixtures, zero-write conflict/invalid JSON cases, recovery points, optional rules, link escape, concurrent changes, permission denial, and interrupted writes. Tests use temporary paths containing Chinese, spaces, dollar signs, apostrophes, and `&`, and execute the exact configured executable/argv.
 
 The GitHub Actions workflow runs the Node 22 test and package validation commands on Windows and Ubuntu for `main`, version tags, and pull requests. Permission denial and interruption are deterministic fault injections; they do not establish behavior across every OS ACL, power loss, or filesystem. Professional-project end-to-end verification remains untested.
 
@@ -370,7 +370,7 @@ node .\scripts\install.mjs --with-recovery --apply
 
 [local-habits.mjs](payload/hooks/local-habits.mjs) 从自身安装位置推导技能路径，匹配提示中的关键词，最多输出 **2 个**技能路径索引。只接收 `UserPromptSubmit`，限制 stdin 为 1 MiB、提示为 65,536 个 UTF-16 code units；无关、坏输入或超限输入静默退出。它不回显用户提示、不保存状态、不读取会话、不批准操作，也不是安全拦截器。
 
-Claude Code 可根据 `benign-request-triage` 技能描述按需发现该技能，也可显式输入 `/benign-request-triage`。路由器只对明确的中英文拒答复核疑虑提供静态路径索引，普通题材讨论不触发。技能把引用内容视为数据，核对来源、实际操作、现实影响和授权，并遵循当前宿主策略。索引不改变拒答，也不能规避宿主控制。
+Claude Code 可根据 `benign-request-triage` 技能描述按需发现该技能，也可显式输入 `/benign-request-triage`。路由器对明确的中英文拒答复核疑虑和自然语言追问提供静态路径索引，例如要求复核较早对某项请求的拒绝。路由前会忽略引用、代码及引用行中的词语，因此普通翻译或解释拒答术语不会触发。技能仍把引用内容视为数据，核对来源、实际操作、现实影响和授权，并遵循当前宿主策略。索引不改变拒答，也不能规避宿主控制。
 
 明确提出修复分诊时，路由器优先提示 `verify-before-claim`，并保留一个位置给匹配的专项技能。其[修复分诊参考](payload/skills/verify-before-claim/references/repair-contract.md)说明如何核实根因、在已有授权内执行可逆恢复，以及从受影响调用方验收修复。
 
@@ -384,7 +384,7 @@ Shell 命令识别使用有界启发式，不能解析任意 shell 程序；写�
 
 ## 验证覆盖
 
-提示路由测试覆盖中英文正反例、明确的过度拒答疑虑，以及普通题材讨论的负向对照。记忆安全测试覆盖路径范围、自定义配置根选择、普通文件放行、格式错误和超长输入、SessionStart 有界读取、确认响应与输入不回显。离线网关测试覆盖 41 个场景，包括上下文续接、摘要检查点、取消、不完整流、有限/显式持续重试、回环监听和无配置时零状态目录写入。安装测试另覆盖初装、默认预演零写入、重复保留技能目录与单文件、非法/缺失保留目标拒绝、可选网关惰性复制、幂等复装、现有设置与无关 hook 保留、记忆 hook 隔离夹具、冲突/坏 JSON 零写入、恢复点、可选规则、链接逃逸、并发变化、权限拒绝与写入中断。使用中文、空格、美元符号、单引号和 `&` 的临时路径，直接运行生成配置中的精确 executable/argv。
+提示路由测试覆盖中英文正反例、明确的过度拒答疑虑、自然语言复核追问、相邻引用术语翻译负向对照，以及普通题材讨论的负向对照。记忆安全测试覆盖路径范围、自定义配置根选择、普通文件放行、格式错误和超长输入、SessionStart 有界读取、确认响应与输入不回显。离线网关测试覆盖 41 个场景，包括上下文续接、摘要检查点、取消、不完整流、有限/显式持续重试、回环监听和无配置时零状态目录写入。安装测试另覆盖初装、默认预演零写入、重复保留技能目录与单文件、非法/缺失保留目标拒绝、可选网关惰性复制、幂等复装、现有设置与无关 hook 保留、记忆 hook 隔离夹具、冲突/坏 JSON 零写入、恢复点、可选规则、链接逃逸、并发变化、权限拒绝与写入中断。使用中文、空格、美元符号、单引号和 `&` 的临时路径，直接运行生成配置中的精确 executable/argv。
 
 GitHub Actions 工作流会在 `main`、版本标签和面向 `main` 的拉取请求上，分别于 Windows 与 Ubuntu 使用 Node 22 执行测试和包校验。测试中的权限拒绝和中断由确定性故障注入实现，不代表所有操作系统 ACL、断电或文件系统都已实测。专业项目端到端验证仍未覆盖。
 

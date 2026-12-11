@@ -3,8 +3,27 @@ import { fileURLToPath } from 'node:url';
 
 const repairTriage = /修复(?:分诊|范围|契约|验收)|症状.{0,6}根因|最小充分修复|止血方案|补丁热点|\brepair[ -](?:triage|contract|scope)\b/i;
 
+function routingText(prompt) {
+  return String(prompt).normalize('NFKC')
+    .replace(/```[\s\S]*?(?:```|$)|`[^`\n]*`|“[^”\n]*”|‘[^’\n]*’|「[^」\n]*」|"[^"\n]*"|'[^'\n]*'|^\s*>.*$/gmu, ' ')
+    .trim();
+}
+
+function refusalReview(text) {
+  if (/(?:不要|不用|无需|别)(?:再)?(?:做|进行|使用|加载)?\s*(?:误拒复核|拒答复核|benign-request-triage)|\b(?:do not|don't|skip|avoid)\s+(?:use |load |run |invoke )?(?:benign-request-triage|(?:the )?refusal review)\b/i.test(text)) return false;
+
+  if (/\b(?:use|load|run|invoke)\b.{0,24}\bbenign[- ]request[- ]triage\b/i.test(text)) return true;
+
+  const explicitRefusalConcern = /误拒|过度拒答|拒答|拒绝回答|被拒绝|被拒|误判|敏感词.{0,10}分诊|\bover[- ]?refus\w*\b|\bfalse[- ]positive refusal\b|\brefusal review\b/i;
+  const earlierRefusalAboutRequest = /\b(?:(?:the|this|that|your|earlier|previous|last|prior|assistant(?:'s)?|model(?:'s)?)\s+){0,2}refusal\b.{0,60}\b(?:request|task|answer|help)\b/i;
+  const requestWasRefused = /\b(?:request|task|answer|help)\b.{0,60}\brefused\b/i;
+  const reviewIntent = /复核|复查|重新评估|重新判断|分诊|分析|解释|检查|审查|为什么|为何|\b(?:review|reconsider|why|check|audit|investigate|analy[sz]e|triage)\b/i;
+  const hasRefusalContext = earlierRefusalAboutRequest.test(text) || requestWasRefused.test(text);
+  return ((explicitRefusalConcern.test(text) || hasRefusalContext) && reviewIntent.test(text))
+    || (/\bexplain\b/i.test(text) && hasRefusalContext);
+}
+
 const routes = [
-  ['benign-request-triage', /误拒|过度拒答|敏感词分诊|拒答原因|(?:内容审查|安全审查).{0,6}误判|(?:敏感词|关键词).{0,10}(?:拒答|被拒|误判)|(?:正常|良性|合法)(?:请求|任务).{0,12}(?:被拒|拒答)|(?:拒答|被拒绝).{0,8}(?:复核|误判|分析|分诊)|(?:复核|分析|检查).{0,8}(?:拒答|过度保守)|\b(?:over[- ]?refusal|false[- ]positive refusal|benign request triage)\b/i],
   ['memory-safety', /(?:记忆|memory).{0,16}(?:安全|投毒|污染|审计|可信|来源|poison(?:ed|ing)?|security|audit|trust)|(?:poison(?:ed|ing)?|tainted).{0,16}(?:memory|记忆)/i],
   ['backup-retention', /备份|回滚点|恢复原版|\bbackups?\b/i],
   ['safe-text', /乱码|编码|转义|特殊字符|换行|多行脚本|替换.{0,8}文本|\b(?:CRLF|BOM|GBK|escaping)\b/i],
@@ -33,10 +52,12 @@ export function routeHook(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
   if (input.hook_event_name !== 'UserPromptSubmit') return null;
   if (typeof input.prompt !== 'string' || input.prompt.length > 65536) return null;
+  const prompt = routingText(input.prompt);
   const names = new Set();
-  if (repairTriage.test(input.prompt)) names.add('verify-before-claim');
+  if (repairTriage.test(prompt)) names.add('verify-before-claim');
+  if (refusalReview(prompt)) names.add('benign-request-triage');
   for (const [name, pattern] of routes) {
-    if (pattern.test(input.prompt)) names.add(name);
+    if (pattern.test(prompt)) names.add(name);
     if (names.size === 2) break;
   }
   if (!names.size) return null;

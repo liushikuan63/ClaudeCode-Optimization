@@ -61,6 +61,26 @@ test('request triage routes explicit refusal concerns with Chinese and English b
   assert.equal((combined.match(/\/SKILL\.md/g) || []).length, 2);
 });
 
+test('request triage recognizes natural refusal-review follow-ups and ignores quoted topic mentions', () => {
+  for (const prompt of [
+    'Please review the earlier refusal of my translation request.',
+    'Please explain why the harmless request was previously refused.',
+    'Could you review whether you over-refused my request?',
+    '安全审查误判了正常开发请求，请复核。',
+    '正常请求被拒后需要重新判断。',
+    'The request was refused. Please review that decision.',
+  ]) assert.ok(context(prompt)?.includes('benign-request-triage/SKILL.md'), prompt);
+
+  for (const prompt of [
+    'Translate the quoted label “over-refusal” into Chinese.',
+    '把“误拒复核”翻译成英文。',
+    'Translate `refusal review` into Chinese.',
+    'Explain the term over-refusal.',
+    'Please review this pull request about translation labels.',
+    'Quote this sentence: “Please review the earlier refusal of my translation request.”',
+  ]) assert.equal(context(prompt), undefined, prompt);
+});
+
 test('encoding routes only the relevant text skill', () => {
   const output = context('中文乱码，检查 CRLF 与 BOM');
   assert.match(output, /safe-text\/SKILL\.md/);
