@@ -1,13 +1,12 @@
 # Changelog
 
-## v0.0.8 (unreleased)
+## v0.0.8 (2026-12-11)
 
-- Add an on-demand `memory-safety` skill and bounded hooks that treat auto memory as untrusted historical data and ask before `Write` or `Edit` operations under standard and configured memory roots.
-- Preserve the prompt router and unrelated hooks while adding `SessionStart` guidance and a `PreToolUse` guard for `Write|Edit|Bash|mcp__.*`.
-- Recognize common Bash writes using redirection, inline Python or Node, SQLite mutations, and PowerShell content commands. Ask for MCP calls identified as memory operations, imports, or configured memory destinations.
-- Scan nested JSON and recognizable Base64 JSON in composite MCP wrappers within fixed bounds, and ask when the wrapper cannot be fully inspected.
-- Match the active `CLAUDE_CONFIG_DIR` when set, otherwise `~/.claude`, and ask on malformed, oversized, or unexpected pre-tool input without echoing it. Keep host dispatch and heuristic limits explicit.
-- Add the on-demand `benign-request-triage` skill and bounded Chinese/English prompt routes for explicit over-refusal review. Preserve quoted content as data, verify source and authorization, and follow Claude's active policy without bypassing host controls.
+- Add the on-demand `memory-safety` skill and a `SessionStart` reminder about the provenance of auto memory. `PostToolUse` adds a fixed untrusted-source reminder after recognized memory reads and searches, with a generic reminder for unclassifiable matching results.
+- The `PreToolUse` guard covers `Write|Edit|Bash|PowerShell|NotebookEdit|mcp__.*`. It asks before recognized writes under standard or configured memory roots, including `autoMemoryDirectory` from user and project settings. The installer preserves unrelated hooks and settings.
+- Explicit memory MCP reads and searches proceed. Memory mutations, unknown memory operations, and incomplete bounded scans ask for confirmation. Composite calls support nested JSON and recognizable Base64 JSON. Malformed or oversized pre-tool input also asks for confirmation.
+- Route explicit over-refusal concerns in Chinese and English to `benign-request-triage`. The skill checks the requested output, quoted material, source, and authorization under the active host policy. Its [upstream MIT notice](notices/LICENSE-qoder-benign-request-triage.txt) ships in the ZIP and with the installed skill reference.
+- Route explicit repair triage to `verify-before-claim`. The [repair-contract reference](payload/skills/verify-before-claim/references/repair-contract.md) covers evidence for the cause, uncertainty, authorized reversible recovery, materially different fixes, scope, and verification through the affected caller.
 
 ## v0.0.7 (2026-12-09)
 

@@ -17,3 +17,31 @@
 ## 验证边界
 
 路由正反例、技能清单与隔离安装证明分享包内的分发和索引路径。真实宿主发现、显式调用、hook 派发和任务效果应分别取得运行证据。
+
+## 上游来源与许可
+
+本技能从 Qoder-Optimization 的分诊能力适配。以下许可随安装后的技能保留。[上游技能](https://github.com/liushikuan63/Qoder-Optimization/tree/11e281a9499e640b98cc6eafd218c1f7d0686733/skills/benign-request-triage) · [上游许可证](https://github.com/liushikuan63/Qoder-Optimization/blob/11e281a9499e640b98cc6eafd218c1f7d0686733/LICENSE)
+
+```text
+MIT License
+
+Copyright (c) 2026 liushikuan63
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

@@ -1,6 +1,8 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const repairTriage = /修复(?:分诊|范围|契约|验收)|症状.{0,6}根因|最小充分修复|止血方案|补丁热点|\brepair[ -](?:triage|contract|scope)\b/i;
+
 const routes = [
   ['benign-request-triage', /误拒|过度拒答|敏感词分诊|拒答原因|(?:内容审查|安全审查).{0,6}误判|(?:敏感词|关键词).{0,10}(?:拒答|被拒|误判)|(?:正常|良性|合法)(?:请求|任务).{0,12}(?:被拒|拒答)|(?:拒答|被拒绝).{0,8}(?:复核|误判|分析|分诊)|(?:复核|分析|检查).{0,8}(?:拒答|过度保守)|\b(?:over[- ]?refusal|false[- ]positive refusal|benign request triage)\b/i],
   ['memory-safety', /(?:记忆|memory).{0,16}(?:安全|投毒|污染|审计|可信|来源|poison(?:ed|ing)?|security|audit|trust)|(?:poison(?:ed|ing)?|tainted).{0,16}(?:memory|记忆)/i],
@@ -31,10 +33,15 @@ export function routeHook(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
   if (input.hook_event_name !== 'UserPromptSubmit') return null;
   if (typeof input.prompt !== 'string' || input.prompt.length > 65536) return null;
-  const names = routes.filter(([, pattern]) => pattern.test(input.prompt)).map(([name]) => name).slice(0, 2);
-  if (!names.length) return null;
+  const names = new Set();
+  if (repairTriage.test(input.prompt)) names.add('verify-before-claim');
+  for (const [name, pattern] of routes) {
+    if (pattern.test(input.prompt)) names.add(name);
+    if (names.size === 2) break;
+  }
+  if (!names.size) return null;
   const root = fileURLToPath(new URL('../skills/', import.meta.url));
-  const entries = names.map(name => JSON.stringify(path.join(root, name, 'SKILL.md').replaceAll('\\', '/'))).join('、');
+  const entries = [...names].map(name => JSON.stringify(path.join(root, name, 'SKILL.md').replaceAll('\\', '/'))).join('、');
   return {
     hookSpecificOutput: {
       hookEventName: 'UserPromptSubmit',

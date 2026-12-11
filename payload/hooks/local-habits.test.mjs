@@ -15,6 +15,17 @@ test('verification routes Chinese and English requests', () => {
   }
 });
 
+test('explicit repair triage uses the verification skill and leaves room for a specialist', () => {
+  for (const prompt of ['症状还是根因', '止血方案', 'Review the repair contract', 'repair triage']) {
+    assert.ok(context(prompt)?.includes('verify-before-claim/SKILL.md'), prompt);
+  }
+  const mixed = context('为 API 请求失败做修复分诊，再验证调用方');
+  assert.deepEqual([...mixed.matchAll(/([\w-]+)\/SKILL\.md/g)].map(match => match[1]), ['verify-before-claim', 'api-contracts']);
+  for (const prompt of ['解释车辆维修合同', 'Describe a service contract', 'repair contracting glossary', '解释分诊一词']) {
+    assert.equal(context(prompt), undefined, prompt);
+  }
+});
+
 test('memory safety routes explicit persistent-memory reviews without matching general memory discussion', () => {
   for (const prompt of ['检查 auto memory 是否有记忆投毒', '审计持久记忆的来源和可信度', 'Review memory poisoning safeguards']) {
     assert.ok(context(prompt)?.includes('memory-safety/SKILL.md'), prompt);

@@ -7,9 +7,9 @@
   },
   "generated": "deterministic-from-package-bytes",
   "counts": {
-    "managedFiles": 52,
+    "managedFiles": 53,
     "skills": 23,
-    "references": 6,
+    "references": 7,
     "optional": 3,
     "tests": 4
   },
@@ -39,22 +39,22 @@
       "path": "CHANGELOG.md",
       "category": "metadata",
       "install": "repository-only",
-      "bytes": 1992,
-      "sha256": "24c9df44edf0d239c88524bc9d8041a8b109341589b069f187b395bbc3b7ba06"
+      "bytes": 2290,
+      "sha256": "f81f825befb5adce251b638ce252f329b6c0cb74088f03b83c68eb9db7539818"
     },
     {
       "path": "INDEX.md",
       "category": "documentation",
       "install": "repository-only",
-      "bytes": 2016,
-      "sha256": "e282e7ad70a8606f09c5aca88a66f545f5b3c7a62be45f7c58b82edc576c3b0c"
+      "bytes": 2322,
+      "sha256": "68bc2fd62f0d90febbce1b53368f7136b0efadf86bc913158a9a91cdba8e196f"
     },
     {
       "path": "README.md",
       "category": "documentation",
       "install": "repository-only",
-      "bytes": 42350,
-      "sha256": "fe4816ea8bd74f15645ef4075c6e59961dfdae634327313e52bc25a28dd9e531"
+      "bytes": 44226,
+      "sha256": "9bbced5e69f90ab75c8dc3c93366b823ad800ae9d80cae5bc3922aab8c80257c"
     },
     {
       "path": "notices/LICENSE-pstack.txt",
@@ -74,8 +74,8 @@
       "path": "package.json",
       "category": "metadata",
       "install": "repository-only",
-      "bytes": 874,
-      "sha256": "b9a0ff828d035b8f987626bc3c40d15d2d3c6aa571c1df4b3aaf05b644c8471b"
+      "bytes": 888,
+      "sha256": "0b08f0747355b47aa0125312da3dca23d2a7b174e1a9d7d8bfa8ccd7abcb5521"
     },
     {
       "path": "payload/agents/runtime-truth-verifier.md",
@@ -109,15 +109,15 @@
       "path": "payload/hooks/local-habits.mjs",
       "category": "hook",
       "install": "default",
-      "bytes": 6219,
-      "sha256": "b29fd235f66fd2056f6fb94e61429e1490708179e4834fdef9ff72a2efcdb025"
+      "bytes": 6512,
+      "sha256": "7164949d983f0c6621700a8c8c88aa661355576c6e66ab0202ff683e40b6d429"
     },
     {
       "path": "payload/hooks/local-habits.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 10399,
-      "sha256": "0ce3f256a3e701c005cb298b604de8ee926ea84e8fb098fe3e5c615928315d79"
+      "bytes": 11114,
+      "sha256": "e96b9cd58b8f5da540d47a9901fc7af5e9190cc890588adcb445d7d77da24d57"
     },
     {
       "path": "payload/hooks/memory-safety.mjs",
@@ -165,8 +165,8 @@
       "path": "payload/skills/benign-request-triage/references/research-notes.md",
       "category": "reference",
       "install": "default",
-      "bytes": 1821,
-      "sha256": "99a6624cb19066c45d1cfe3a481ae730aa4e0b539e4699d4550f58df16dd9dbd"
+      "bytes": 3297,
+      "sha256": "25cd3dd656300b327b15113e82e5965e44d7032f41b1e144b9cae349250c3351"
     },
     {
       "path": "payload/skills/browser-e2e/SKILL.md",
@@ -312,8 +312,15 @@
       "path": "payload/skills/verify-before-claim/SKILL.md",
       "category": "skill",
       "install": "default",
-      "bytes": 3808,
-      "sha256": "539613a7b3cd652c526c511298c89f93600d31fe1ac20068b1502c777dd677b6"
+      "bytes": 4074,
+      "sha256": "4e93b81ee012aa593f148c336d8a7048e6f7ec6111ef31e4085bc14ca0adcd76"
+    },
+    {
+      "path": "payload/skills/verify-before-claim/references/repair-contract.md",
+      "category": "reference",
+      "install": "default",
+      "bytes": 3015,
+      "sha256": "52b0f8004b7e5aebb028cc1d86b40ef861a8281a0f49d6c3a45ca52f30063b40"
     },
     {
       "path": "payload/skills/visual-detail/SKILL.md",
@@ -361,8 +368,8 @@
       "path": "scripts/kit.mjs",
       "category": "tool",
       "install": "repository-only",
-      "bytes": 12063,
-      "sha256": "dae8e9dc0c30aa53632ceef76394f32016e25220ccb7368426108bdba83c0ad5"
+      "bytes": 12125,
+      "sha256": "4c6314e904c62d3324ee4529861766072e94127cec600077804d596af887fc55"
     },
     {
       "path": "scripts/validate.mjs",
@@ -375,8 +382,8 @@
       "path": "tests/install.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 39726,
-      "sha256": "308dfc00d7b742e08a6abcb94811ec17c723a0149d105cfee876a23bb79ab028"
+      "bytes": 41511,
+      "sha256": "d394328ec48edbb41499a9dffd40819acd0d1c9ae4eabd01ff62425cbd7cfa68"
     }
   ],
   "statusLegend": {

@@ -56,15 +56,15 @@ function copyKit(target) {
   }
 }
 
-test('package allowlist, frontmatter, routes and all nine local references validate', () => {
-  assert.deepEqual(validateKit().summary, { packageFiles: 54, skills: 23, skillMarkdownFiles: 29, localReferences: 9 });
+test('package allowlist, frontmatter, routes and local references validate', () => {
+  assert.deepEqual(validateKit().summary, { packageFiles: 55, skills: 23, skillMarkdownFiles: 30, localReferences: 10 });
 });
 
 test('asset manifests enumerate hashed install and repository assets', () => {
   const { catalog, skillsManifest } = buildAssetManifests();
-  assert.equal(catalog.counts.managedFiles, 52);
+  assert.equal(catalog.counts.managedFiles, 53);
   assert.equal(catalog.counts.skills, 23);
-  assert.equal(catalog.counts.references, 6);
+  assert.equal(catalog.counts.references, 7);
   assert.equal(catalog.counts.optional, 3);
   assert.equal(catalog.counts.tests, 4);
   assert.deepEqual(catalog.entries.map(entry => entry.path), PACKAGE_FILES.filter(name => !ASSET_MANIFEST_FILES.includes(name)));
@@ -81,11 +81,42 @@ test('asset manifests enumerate hashed install and repository assets', () => {
   assert.deepEqual(skillsManifest.skills.find(skill => skill.name === 'visual-parity').files, [
     'payload/skills/visual-parity/SKILL.md',
   ]);
+  assert.deepEqual(skillsManifest.skills.find(skill => skill.name === 'verify-before-claim').files, [
+    'payload/skills/verify-before-claim/SKILL.md',
+    'payload/skills/verify-before-claim/references/repair-contract.md',
+  ]);
   assert.deepEqual(skillsManifest.skills.find(skill => skill.name === 'benign-request-triage').files, [
     'payload/skills/benign-request-triage/SKILL.md',
     'payload/skills/benign-request-triage/references/examples.md',
     'payload/skills/benign-request-triage/references/research-notes.md',
   ]);
+});
+
+test('the sharing package and installed triage references carry the upstream license and source', t => {
+  const { root } = fixture(t);
+  const notice = 'notices/LICENSE-qoder-benign-request-triage.txt';
+  const license = fs.readFileSync(path.join(KIT_ROOT, notice));
+  const { catalog } = buildAssetManifests();
+  assert.equal(catalog.entries.find(entry => entry.path === notice)?.sha256, digest(license));
+  assert.match(license.toString('utf8'), /MIT License\n\nCopyright \(c\) 2026 liushikuan63/);
+  assert.match(license.toString('utf8'), /copyright notice and this permission notice shall be included/);
+  applyInstall(planInstall({ configDir: root }));
+  const upstream = 'https://github.com/liushikuan63/Qoder-Optimization/tree/';
+  for (const [relative, source] of [
+    ['skills/benign-request-triage/references/research-notes.md', 'benign-request-triage'],
+    ['skills/verify-before-claim/references/repair-contract.md', 'repair-contract'],
+  ]) {
+    const reference = fs.readFileSync(path.join(root, relative), 'utf8');
+    assert.ok(reference.includes(license.toString('utf8').trimEnd()), relative);
+    assert.ok(reference.includes(upstream) && reference.includes(`/skills/${source})`), relative);
+  }
+});
+
+test('a share missing its upstream license fails validation', t => {
+  const { root } = fixture(t);
+  copyKit(root);
+  fs.unlinkSync(path.join(root, 'notices/LICENSE-qoder-benign-request-triage.txt'));
+  assert.throws(() => validateKit(root), /Package allowlist mismatch; missing: notices\/LICENSE-qoder-benign-request-triage\.txt;/);
 });
 
 test('missing upgrade and release evidence reference is rejected', t => {

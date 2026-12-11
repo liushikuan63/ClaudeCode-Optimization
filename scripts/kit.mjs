@@ -18,6 +18,7 @@ export const PAYLOAD_FILES = [
   ...['affected-routes-and-viewports', 'spa-startup-triage', 'motion-and-theme']
     .map(name => `skills/browser-e2e/references/${name}.md`),
   'skills/development-delivery/references/upgrade-and-release-evidence.md',
+  'skills/verify-before-claim/references/repair-contract.md',
   'skills/benign-request-triage/references/examples.md',
   'skills/benign-request-triage/references/research-notes.md',
   'agents/runtime-truth-verifier.md',

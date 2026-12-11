@@ -9,7 +9,8 @@
       "install": "copy-skill",
       "route": "verify-before-claim",
       "files": [
-        "payload/skills/verify-before-claim/SKILL.md"
+        "payload/skills/verify-before-claim/SKILL.md",
+        "payload/skills/verify-before-claim/references/repair-contract.md"
       ]
     },
     {

@@ -2,7 +2,7 @@
   "name": "claude-code-optimization",
   "version": "0.0.8",
   "private": true,
-  "description": "Portable Claude Code skills, opt-in request recovery, asset manifests, optional collaboration rules, and bounded prompt and memory-safety hooks",
+  "description": "Portable Claude Code skills for repair triage and refusal review, bounded prompt and memory-safety hooks, and opt-in request recovery and collaboration rules",
   "repository": {
     "type": "git",
     "url": "https://github.com/liushikuan63/ClaudeCode-Optimization.git"
