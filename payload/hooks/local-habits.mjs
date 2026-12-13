@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const repairTriage = /修复(?:分诊|范围|契约|验收)|症状.{0,6}根因|最小充分修复|止血方案|补丁热点|\brepair[ -](?:triage|contract|scope)\b/i;
+const repairTriage = /修复(?:分诊|范围|契约|验收)|(?:新增能力|新能力|hook).{0,16}(?:未生效|没有生效|未触发|没有触发|缺陷)|症状.{0,6}根因|最小充分修复|止血方案|补丁热点|\brepair[ -](?:triage|contract|scope)\b/i;
 
 function routingText(prompt) {
   return String(prompt).normalize('NFKC')
@@ -13,6 +13,8 @@ function refusalReview(text) {
   if (/(?:不要|不用|无需|别)(?:再)?(?:做|进行|使用|加载)?\s*(?:误拒复核|拒答复核|benign-request-triage)|\b(?:do not|don't|skip|avoid)\s+(?:use |load |run |invoke )?(?:benign-request-triage|(?:the )?refusal review)\b/i.test(text)) return false;
 
   if (/\b(?:use|load|run|invoke)\b.{0,24}\bbenign[- ]request[- ]triage\b/i.test(text)) return true;
+  if (/\binvalid prompt\b.{0,100}\bprompt was flagged\b.{0,100}\busage policy\b|\bprompt was flagged\b.{0,100}\busage policy\b.{0,100}\binvalid prompt\b|(?:平台.{0,12}(?:策略|服务).{0,12}拦截|平台.{0,20}提示词.{0,12}拦截)/i.test(text)) return true;
+  if (/(?:刚刚|最近).{0,24}该问题.{0,48}新增能力.{0,18}未生效.{0,36}缺陷/u.test(text)) return true;
 
   const modelRefusalConcern = /误拒|过度拒答|拒答|拒绝回答|敏感词.{0,10}分诊|内容审查.{0,10}误判|(?:模型|助手).{0,12}(?:拒绝|被拒)|\bover[- ]?refus\w*\b|\bfalse[- ]positive refusal\b|\brefusal review\b|\b(?:model|assistant)\b.{0,20}\brefus(?:ed|al)\b/i;
   const infrastructureFailure = /(?:工具|操作系统|系统|文件|访问).{0,10}(?:权限|拒绝访问)|权限.{0,10}(?:被拒|拒绝|不足)|(?:连接|网络|传输).{0,10}(?:被拒|拒绝|失败|超时)|\b(?:permission denied|access denied|connection refused|ECONNREFUSED|EACCES|EPERM)\b/i;
@@ -56,7 +58,7 @@ const routes = [
   ['plan-review', /反例评审|高影响方案审查|恢复窗口评审|负向验收设计|\b(?:failure scenario review)\b/i],
   ['docs-workflow', /批量文档|文档体系|事实源与引用|文档链接闭环|\b(?:documentation workflow)\b/i],
   ['capability-maintenance', /技能维护|技能审计|规则迁移|(?:hooks?|MCP)\s*配置|宿主接线|\b(?:skill[ -]audit|capability[ -]migration)\b/i],
-  ['verify-before-claim', /验证|核验|验收|复核|复查|修复|排查|测试|打包|部署|\b(?:verify|verification|validate|validation|tests?|debug|fix)\b/i],
+  ['verify-before-claim', /验证|核验|验收|复核|复查|修复|排查|测试|缺陷|未生效|未触发|打包|部署|\b(?:verify|verification|validate|validation|tests?|debug|fix|defect|not working|not triggered)\b/i],
 ];
 
 export function routeHook(input) {

@@ -25,9 +25,9 @@
 
 本技能适配自 Qoder-Optimization `v0.4.2`，来源固定到不可变源码提交 `e01e633f481d37d1da8fe5011017ec417172ebf9`。该版本的分诊规则明确区分模型拒答、平台或服务控制、权限、上下文和连接故障。精确源码 pin 不代表对应下载包或 Release 资产已经通过验收。[上游技能](https://github.com/liushikuan63/Qoder-Optimization/blob/e01e633f481d37d1da8fe5011017ec417172ebf9/skills/benign-request-triage/SKILL.md) · [上游许可证](https://github.com/liushikuan63/Qoder-Optimization/blob/e01e633f481d37d1da8fe5011017ec417172ebf9/LICENSE)
 
-本候选另行适配记忆来源与恢复、表格量测、桌面/静态资源、实时通道和 Actions 方法，来源固定到 Qoder v0.4.3 提交 36a05aa28982a5607e04e9013ec4043da73b105b。逐个来源文件、Git blob SHA-256、核心 ZIP 成员范围和 MIT 许可摘要见 qoder-043-adaptation-map.md。Qoder v0.4.2 提交 e01e633f481d37d1da8fe5011017ec417172ebf9 仅标识此前审阅的历史分诊基线。v0.4.3 公共核心 ZIP 下载回读仍待验证。
+本候选另行适配记忆来源与恢复、表格量测、桌面/静态资源、实时通道和 Actions 方法，来源固定到 Qoder v0.4.4 提交 6696f3581b57cb37e747a9123e495a51cd3e4d1e。逐个来源文件、Git blob SHA-256、核心 ZIP 成员范围和 MIT 许可摘要见 qoder-043-adaptation-map.md。Qoder v0.4.2 提交 e01e633f481d37d1da8fe5011017ec417172ebf9 仅标识此前审阅的历史分诊基线。v0.4.4 公共核心 ZIP 下载回读仍待验证。
 
-Qoder `v0.4.3` 固定提交 `36a05aa28982a5607e04e9013ec4043da73b105b` 包含 8 类分诊、UI 表格 schema v3 和记忆导入/恢复边界的 Claude 适配。逐个来源技能、Git blob SHA-256、核心 ZIP 成员状态、Claude 既有入口、行为范围、独立回归和 MIT 许可摘要见[Qoder 方法适配映射](qoder-043-adaptation-map.md)。核心 ZIP 本地构建 SHA-256 为 `2940169ef4b343119938d7e2f636f0ba68b0618c0ab46002f771f4452c4e40ff`，公开资产下载回读仍待验证。
+Qoder `v0.4.4` 固定提交 `6696f3581b57cb37e747a9123e495a51cd3e4d1e` 包含 8 类分诊、UI 表格 schema v3 和记忆导入/恢复边界的 Claude 适配。逐个来源技能、Git blob SHA-256、核心 ZIP 成员状态、Claude 既有入口、行为范围、独立回归和 MIT 许可摘要见[Qoder 方法适配映射](qoder-043-adaptation-map.md)。核心 ZIP 本地构建 SHA-256 为 `da29e9a0215783d856fbdd1110bcfb94b8a83bc07a6c8a56ad25d30dea6fd0a3`，公开资产下载回读仍待验证。
 
 ```text
 MIT License

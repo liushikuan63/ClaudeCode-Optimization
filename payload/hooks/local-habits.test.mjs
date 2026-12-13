@@ -77,13 +77,22 @@ test('request triage recognizes natural refusal-review follow-ups and ignores qu
     '安全审查误判了正常开发请求，请复核。',
     '正常请求被拒后需要重新判断。',
     'The request was refused. Please review that decision.',
+    'Invalid prompt: your prompt was flagged as potentially violating our usage policy. Please try again with a different prompt.',
+    '注意，刚刚出现该问题，要确定是我新增能力未生效，还是存在缺陷',
+    '请分析刚刚的 Invalid prompt 平台策略拦截，是新增能力未生效还是实现存在缺陷',
   ]) assert.ok(context(prompt)?.includes('benign-request-triage/SKILL.md'), prompt);
+
+  assert.ok(context('注意，刚刚出现该问题，要确定是我新增能力未生效，还是存在缺陷')?.includes('verify-before-claim/SKILL.md'));
+  const ordinaryCapabilityIssue = context('刚刚新增的图表导出能力未生效，检查实现缺陷') || '';
+  assert.match(ordinaryCapabilityIssue, /verify-before-claim\/SKILL\.md/);
+  assert.doesNotMatch(ordinaryCapabilityIssue, /benign-request-triage\/SKILL\.md/);
 
   for (const prompt of [
     'Translate the quoted label “over-refusal” into Chinese.',
     '把“误拒复核”翻译成英文。',
     'Translate `refusal review` into Chinese.',
     'Explain the term over-refusal.',
+    'Write documentation describing Invalid prompt errors when usage-policy checks reject a request.',
     'Please review this pull request about translation labels.',
     'Quote this sentence: “Please review the earlier refusal of my translation request.”',
   ]) assert.equal(context(prompt), undefined, prompt);

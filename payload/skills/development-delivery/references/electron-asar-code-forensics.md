@@ -24,7 +24,7 @@ node "$P" fn "$A" --name functionName --hint <observed-byte-offset> --out <isola
 
 ## 来源与许可状态
 
-此方法与随包 `asar-peek.cjs` 适配自 Qoder-Optimization 的 Electron ASAR 取证能力，来源固定状态见 [Qoder 方法适配记录](../../benign-request-triage/references/qoder-043-adaptation-map.md)。当前 Qoder `v0.4.3` 来源提交、源文件哈希与分享 ZIP 身份仍待冻结。
+此方法与随包 `asar-peek.cjs` 适配自 Qoder-Optimization 的 Electron ASAR 取证能力，来源固定状态见 [Qoder 方法适配记录](../../benign-request-triage/references/qoder-043-adaptation-map.md)。当前 Qoder `v0.4.4` 来源提交、源文件哈希与分享 ZIP 身份仍待冻结。
 
 ```text
 MIT License

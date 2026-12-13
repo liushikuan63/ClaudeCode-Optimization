@@ -1,16 +1,16 @@
 # Qoder 方法适配记录
 
-本参考记录适配自 Qoder-Optimization v0.4.3 固定提交 36a05aa28982a5607e04e9013ec4043da73b105b。此前 Qoder v0.4.2 提交 e01e633f481d37d1da8fe5011017ec417172ebf9 仅保留为历史基线。逐个来源文件哈希、核心包成员与 source-only 测试文件已列在下表；本地候选 ZIP 身份已记录，公开 Release 字节回读仍待完成。
+本参考记录适配自 Qoder-Optimization v0.4.4 固定提交 6696f3581b57cb37e747a9123e495a51cd3e4d1e。此前 Qoder v0.4.2 提交 e01e633f481d37d1da8fe5011017ec417172ebf9 仅保留为历史基线。逐个来源文件哈希、核心包成员与 source-only 测试文件已列在下表；本地候选 ZIP 身份已记录，公开 Release 字节回读仍待完成。
 
 ## 来源固定状态
 
 ```text
 source repository: Qoder-Optimization
-source tag and commit: v0.4.3 / 36a05aa28982a5607e04e9013ec4043da73b105b
-source commit: https://github.com/{liushikuan63}/Qoder-Optimization/tree/36a05aa28982a5607e04e9013ec4043da73b105b
-core artifact: Qoder-Optimization-0.4.3.zip
-locally built core artifact SHA-256: 2940169ef4b343119938d7e2f636f0ba68b0618c0ab46002f771f4452c4e40ff
-public download URL: https://github.com/liushikuan63/Qoder-Optimization/releases/download/v0.4.3/Qoder-Optimization-0.4.3.zip
+source tag and commit: v0.4.4 / 6696f3581b57cb37e747a9123e495a51cd3e4d1e
+source commit: https://github.com/{liushikuan63}/Qoder-Optimization/tree/6696f3581b57cb37e747a9123e495a51cd3e4d1e
+core artifact: Qoder-Optimization-0.4.4.zip
+locally built core artifact SHA-256: da29e9a0215783d856fbdd1110bcfb94b8a83bc07a6c8a56ad25d30dea6fd0a3
+public download URL: https://github.com/liushikuan63/Qoder-Optimization/releases/download/v0.4.4/Qoder-Optimization-0.4.4.zip
 public asset readback verification: PENDING
 source file hashes: 30 Git blobs, 26 members of the core ZIP, 4 source-only test files
 LICENSE SHA-256: b22c4b160b3009d41a626c558dcee2e824bddc255752eb33df63c58c591c8149
@@ -23,11 +23,11 @@ The immutable source commit and each source blob are pinned. The local core arch
 
 | Git source path | Commit-blob SHA-256 | In core ZIP |
 | --- | --- | --- |
-| `.github/capability-routing-samples.test.js` | `0c191bb54c9ca858a459f8560efb2affe664022dbe31ce7641e351a4182b53f3` | source only |
+| `.github/capability-routing-samples.test.js` | `ee50761847ce3360429af78879ef0d0be266368ce507ea2ab0cf1bb5bceefde6` | source only |
 | `.github/continuity-prune.test.js` | `92b5e0ccd4d0cd7dd366da40fcbb9d0a11e56bae22359fd05f7bfba8c11a4d30` | source only |
 | `.github/continuity-risk.test.js` | `7ba1383f27d73de6738c6055c9d9e0b459e38da7e593fbd606811d68362a7f43` | source only |
 | `.github/memory-risk-guard.test.js` | `5a5cfe16dac9ead6331e0b342dd64ce6472938719fe4335536b2ca82373113b7` | source only |
-| `scripts/capability-advisor.cjs` | `856f1c69de93901e36270f7603435dfd72d79dcdf63dc9b9a597bd1fed4cc46d` | yes |
+| `scripts/capability-advisor.cjs` | `8f240f7cfa679e8f5436f776cbda4d3d81e264df9d035b4bf9933b6511b90c66` | yes |
 | `scripts/continuity.cjs` | `e6a7385b0adff551ef4f0b37d40a3f7022a487548806d111dc46fdb04d4ed70c` | yes |
 | `scripts/memory-risk-guard.js` | `4e7d973f88d52579f595f857c1c662bf85cf06f1b04945807fc94f90300aa593` | yes |
 | `skills/desktop-update-push-triage/SKILL.md` | `7820d92b286ddd396c0d000b8da87967c266875c25ef7a2a138a71e48ff874ab` | yes |

@@ -88,8 +88,8 @@ test('cross-host methods pin every Qoder source blob and disclose public archive
   for (const sourceSkill of sourceSkills) assert.ok(map.includes(`skills/${sourceSkill}/`), sourceSkill);
   const mappingTable = map.split('## 分诊覆盖映射\n')[1];
   assert.equal(mappingTable.split('\n').filter(line => /^\| `skills\//.test(line)).length, 8);
-  assert.ok(map.includes('source tag and commit: v0.4.3 / 36a05aa28982a5607e04e9013ec4043da73b105b'));
-  assert.ok(map.includes('locally built core artifact SHA-256: 2940169ef4b343119938d7e2f636f0ba68b0618c0ab46002f771f4452c4e40ff'));
+  assert.ok(map.includes('source tag and commit: v0.4.4 / 6696f3581b57cb37e747a9123e495a51cd3e4d1e'));
+  assert.ok(map.includes('locally built core artifact SHA-256: da29e9a0215783d856fbdd1110bcfb94b8a83bc07a6c8a56ad25d30dea6fd0a3'));
   assert.ok(map.includes('public asset readback verification: PENDING'));
   assert.ok(map.includes('LICENSE SHA-256: b22c4b160b3009d41a626c558dcee2e824bddc255752eb33df63c58c591c8149'));
   const hashTable = map.split('### Qoder source SHA-256\n')[1].split('\n## 分诊覆盖映射')[0];
