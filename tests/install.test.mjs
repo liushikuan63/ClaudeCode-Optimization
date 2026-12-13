@@ -57,16 +57,16 @@ function copyKit(target) {
 }
 
 test('package allowlist, frontmatter, routes and local references validate', () => {
-  assert.deepEqual(validateKit().summary, { packageFiles: 55, skills: 23, skillMarkdownFiles: 30, localReferences: 10 });
+  assert.deepEqual(validateKit().summary, { packageFiles: 65, skills: 23, skillMarkdownFiles: 33, localReferences: 23 });
 });
 
 test('asset manifests enumerate hashed install and repository assets', () => {
   const { catalog, skillsManifest } = buildAssetManifests();
-  assert.equal(catalog.counts.managedFiles, 53);
+  assert.equal(catalog.counts.managedFiles, 63);
   assert.equal(catalog.counts.skills, 23);
-  assert.equal(catalog.counts.references, 7);
+  assert.equal(catalog.counts.references, 10);
   assert.equal(catalog.counts.optional, 3);
-  assert.equal(catalog.counts.tests, 4);
+  assert.equal(catalog.counts.tests, 7);
   assert.deepEqual(catalog.entries.map(entry => entry.path), PACKAGE_FILES.filter(name => !ASSET_MANIFEST_FILES.includes(name)));
   assert.ok(catalog.entries.every(entry => Number.isInteger(entry.bytes) && /^[a-f0-9]{64}$/.test(entry.sha256)));
   for (const name of ['.gitignore', '.gitattributes']) {
@@ -76,7 +76,19 @@ test('asset manifests enumerate hashed install and repository assets', () => {
   assert.ok(skillsManifest.skills.every(skill => skill.tier === 'on-demand' && skill.install === 'copy-skill'));
   assert.deepEqual(skillsManifest.skills.find(skill => skill.name === 'development-delivery').files, [
     'payload/skills/development-delivery/SKILL.md',
+    'payload/skills/development-delivery/references/electron-asar-code-forensics.md',
     'payload/skills/development-delivery/references/upgrade-and-release-evidence.md',
+    'payload/skills/development-delivery/scripts/asar-peek.cjs',
+  ]);
+  assert.deepEqual(skillsManifest.skills.find(skill => skill.name === 'browser-e2e').files, [
+    'payload/skills/browser-e2e/SKILL.md',
+    'payload/skills/browser-e2e/references/affected-routes-and-viewports.md',
+    'payload/skills/browser-e2e/references/motion-and-theme.md',
+    'payload/skills/browser-e2e/references/spa-startup-triage.md',
+    'payload/skills/browser-e2e/references/table-layout-checklist.md',
+    'payload/skills/browser-e2e/scripts/assert-column-align.cjs',
+    'payload/skills/browser-e2e/scripts/assert-no-wrap.cjs',
+    'payload/skills/browser-e2e/scripts/measurement-contract.cjs',
   ]);
   assert.deepEqual(skillsManifest.skills.find(skill => skill.name === 'visual-parity').files, [
     'payload/skills/visual-parity/SKILL.md',
@@ -88,6 +100,7 @@ test('asset manifests enumerate hashed install and repository assets', () => {
   assert.deepEqual(skillsManifest.skills.find(skill => skill.name === 'benign-request-triage').files, [
     'payload/skills/benign-request-triage/SKILL.md',
     'payload/skills/benign-request-triage/references/examples.md',
+    'payload/skills/benign-request-triage/references/qoder-043-adaptation-map.md',
     'payload/skills/benign-request-triage/references/research-notes.md',
   ]);
 });
@@ -101,17 +114,17 @@ test('the sharing package and installed triage references carry the upstream lic
   assert.match(license.toString('utf8'), /MIT License\n\nCopyright \(c\) 2026 liushikuan63/);
   assert.match(license.toString('utf8'), /copyright notice and this permission notice shall be included/);
   applyInstall(planInstall({ configDir: root }));
-  const upstream = 'https://github.com/liushikuan63/Qoder-Optimization/tree/';
+  const upstream = 'https://github.com/liushikuan63/Qoder-Optimization/';
   for (const [relative, source] of [
     ['skills/benign-request-triage/references/research-notes.md', 'benign-request-triage'],
     ['skills/verify-before-claim/references/repair-contract.md', 'repair-contract'],
   ]) {
     const reference = fs.readFileSync(path.join(root, relative), 'utf8');
     assert.ok(reference.includes(license.toString('utf8').trimEnd()), relative);
-    assert.ok(reference.includes(upstream) && reference.includes(`/skills/${source})`), relative);
+    assert.ok(reference.includes(upstream) && reference.includes(`/skills/${source}`), relative);
   }
   const triageResearch = fs.readFileSync(path.join(root, 'skills/benign-request-triage/references/research-notes.md'), 'utf8');
-  assert.ok(triageResearch.includes(`${upstream}a70012e9f35a5144ca4fd53640b456288e4d0ad9/skills/benign-request-triage`));
+  assert.ok(triageResearch.includes(`${upstream}blob/e01e633f481d37d1da8fe5011017ec417172ebf9/skills/benign-request-triage/SKILL.md`));
 });
 
 test('a share missing its upstream license fails validation', t => {
@@ -285,7 +298,7 @@ test('preserve-file keeps a customized hook byte-for-byte while the remaining pa
   });
   expectedSettings.hooks.PreToolUse = [{
     matcher: 'Write|Edit|Bash|PowerShell|NotebookEdit|mcp__.*',
-    hooks: [{ type: 'command', command: process.execPath, args: [memoryScript, 'pre-tool-use'], timeout: 3 }],
+    hooks: [{ type: 'command', command: process.execPath, args: [memoryScript, 'pre-tool-use'], timeout: 3, onFailure: 'block' }],
   }];
   expectedSettings.hooks.PostToolUse = [{
     matcher: 'Read|mcp__.*',
@@ -425,7 +438,11 @@ test('existing settings and hooks survive; reinstall is byte-for-byte idempotent
   assert.equal(configuredMemoryHook(root, 'SessionStart', 'session-start').command, process.execPath);
   assert.equal(configuredMemoryHook(root, 'PreToolUse', 'pre-tool-use').command, process.execPath);
   assert.equal(configuredMemoryHook(root, 'PostToolUse', 'post-tool-use').command, process.execPath);
-  assert.deepEqual(PreToolUse, [{ matcher: 'Write|Edit|Bash|PowerShell|NotebookEdit|mcp__.*', hooks: [configuredMemoryHook(root, 'PreToolUse', 'pre-tool-use')] }]);
+  assert.deepEqual(PreToolUse, [{
+    matcher: 'Write|Edit|Bash|PowerShell|NotebookEdit|mcp__.*',
+    hooks: [configuredMemoryHook(root, 'PreToolUse', 'pre-tool-use')],
+  }]);
+  assert.equal(configuredMemoryHook(root, 'PreToolUse', 'pre-tool-use').onFailure, 'block');
   assert.deepEqual(PostToolUse, [{ matcher: 'Read|mcp__.*', hooks: [configuredMemoryHook(root, 'PostToolUse', 'post-tool-use')] }]);
   assert.deepEqual(UserPromptSubmit[0], original.hooks.UserPromptSubmit[0]);
   const { hooks, ...otherSettings } = next;
@@ -452,6 +469,7 @@ test('memory hooks preserve unrelated handlers and invoke confirmation only for 
   const settings = installedSettings(root);
   assert.deepEqual(settings.hooks.PreToolUse[0], { matcher: 'Bash', hooks: [originalBashHook] });
   assert.ok(settings.hooks.PreToolUse.some(group => group.matcher === 'Write|Edit|Bash|PowerShell|NotebookEdit|mcp__.*'));
+  assert.equal(configuredMemoryHook(root, 'PreToolUse', 'pre-tool-use').onFailure, 'block');
   assert.ok(settings.hooks.PostToolUse.some(group => group.matcher === 'Read|mcp__.*'));
 
   const startHook = configuredMemoryHook(root, 'SessionStart', 'session-start');
@@ -516,6 +534,7 @@ test('invalid JSON, encoding and hook field shapes all fail with zero writes', t
     '{"hooks":{"Stop":[{"hooks":{}}]}}',
     '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"valid","args":"wrong"}]}]}}',
     '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"valid","timeout":0}]}]}}',
+    '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"valid","onFailure":"maybe"}]}]}}',
     Buffer.from([0xff, 0xfe]),
   ];
   invalid.forEach((data, index) => {

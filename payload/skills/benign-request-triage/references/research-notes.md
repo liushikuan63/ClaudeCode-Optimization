@@ -1,6 +1,6 @@
 # 研究来源与 Claude 宿主契约
 
-核对日期为 2026-12-11。研究用于帮助识别误拒模式，当前平台策略和本次任务授权仍决定可提供的帮助。
+核对日期为 2026-12-12。研究用于帮助识别误拒模式，当前平台策略和本次任务授权仍决定可提供的帮助。
 
 ## 研究
 
@@ -10,8 +10,11 @@
 ## Claude Code 接入
 
 - `SKILL.md` 的 `description` 帮助宿主判断何时加载技能。用户可通过 `/skill-name` 显式调用，个人技能的常规位置为用户配置根下的 `skills/<name>/SKILL.md`。[官方技能文档](https://code.claude.com/docs/en/skills)
-- `UserPromptSubmit` 支持通过 `hookSpecificOutput.additionalContext` 注入提示上下文。本分享包使用该事件提供安装位置下的静态技能路径，最终加载与任务执行应在目标宿主中核验。[官方 hooks 文档](https://code.claude.com/docs/en/hooks)
-- `PostToolUse` 在工具成功调用后触发，输入包含 `tool_input` 与 `tool_response`，并支持通过 `hookSpecificOutput.additionalContext` 向模型添加上下文。本包只根据工具名和输入元数据分类，加入固定的信任提示，不把返回正文写入 hook 输出。[官方 hooks 文档](https://code.claude.com/docs/en/hooks)
+- `UserPromptSubmit` 支持通过 `hookSpecificOutput.additionalContext` 注入提示上下文。本分享包使用该事件提供安装位置下的静态技能路径。该路由不判定拒绝原因，也不控制模型或平台决策。[官方 hooks 文档](https://code.claude.com/docs/en/hooks)
+- `PostToolUse` 在成功的工具调用后触发。本包只根据工具名和输入元数据分类，加入固定的信任提示，不把返回正文写入 hook 输出。`PostToolUseFailure` 不覆盖 permission denial 或执行前校验失败，`PermissionDenied` 事件只服务于 auto-mode 分类，不能当作所有权限拒绝的通用观测入口。[官方 hooks 文档](https://code.claude.com/docs/en/hooks)
+- 本包注册的 `PreToolUse` 匹配器只观察实际经过 `Write`、`Edit`、`Bash`、`PowerShell`、`NotebookEdit` 和 `mcp__.*` 的调用。`onFailure: block` 从 Claude Code 2.1.295 起可用；此前或不支持该字段的宿主不能被视为具备 hook 故障时的阻断保证。普通 command hook 的失败和超时默认继续执行，只有受支持版本上的显式 `onFailure: block` 才为该匹配事件请求阻断。[官方 hooks 文档](https://code.claude.com/docs/en/hooks)
+- `UserPromptExpansion` 面向 slash command 和技能展开，不能据此声称读取了 `@file` 引用。本包没有注册该事件。`PreSkillShellCommand` 从 Claude Code 2.1.332 起提供，本包也未注册该事件。[官方 hooks 文档](https://code.claude.com/docs/en/hooks)
+- 自动记忆设置检查只读取本包代码明确枚举的用户 `settings.json` 和当前工作目录下 `.claude/settings.json`、`.claude/settings.local.json`，并支持本包自己的 `CLAUDE_AUTO_MEMORY_DIR` 与 `CLAUDE_MEMORY_DIR` 环境覆盖。它不解析托管设置、`--settings` 等其他层，也不能证明与 Claude Code 的最终有效配置一致。没有经过上述工具 matcher 的应用内部摘要、API 写入和自动持久化不受这些 hook 拦截。
 - 对具体内容和动作的判断遵循当前适用的 Anthropic 使用政策及宿主规则。[Anthropic Usage Policy](https://www.anthropic.com/legal/aup)
 
 ## 验证边界
@@ -20,7 +23,11 @@
 
 ## 上游来源与许可
 
-本技能从 Qoder-Optimization `v0.4.1` 的分诊能力适配。该版本收窄孤立“安全完成”路由，同时保留明确拒答后的安全完成复核。以下许可随安装后的技能保留。[上游技能](https://github.com/liushikuan63/Qoder-Optimization/tree/a70012e9f35a5144ca4fd53640b456288e4d0ad9/skills/benign-request-triage) · [上游许可证](https://github.com/liushikuan63/Qoder-Optimization/blob/a70012e9f35a5144ca4fd53640b456288e4d0ad9/LICENSE)
+本技能适配自 Qoder-Optimization `v0.4.2`，来源固定到不可变源码提交 `e01e633f481d37d1da8fe5011017ec417172ebf9`。该版本的分诊规则明确区分模型拒答、平台或服务控制、权限、上下文和连接故障。精确源码 pin 不代表对应下载包或 Release 资产已经通过验收。[上游技能](https://github.com/liushikuan63/Qoder-Optimization/blob/e01e633f481d37d1da8fe5011017ec417172ebf9/skills/benign-request-triage/SKILL.md) · [上游许可证](https://github.com/liushikuan63/Qoder-Optimization/blob/e01e633f481d37d1da8fe5011017ec417172ebf9/LICENSE)
+
+本候选另行适配记忆来源与恢复、表格量测、桌面/静态资源、实时通道和 Actions 方法，来源固定到 Qoder v0.4.3 提交 36a05aa28982a5607e04e9013ec4043da73b105b。逐个来源文件、Git blob SHA-256、核心 ZIP 成员范围和 MIT 许可摘要见 qoder-043-adaptation-map.md。Qoder v0.4.2 提交 e01e633f481d37d1da8fe5011017ec417172ebf9 仅标识此前审阅的历史分诊基线。v0.4.3 公共核心 ZIP 下载回读仍待验证。
+
+Qoder `v0.4.3` 固定提交 `36a05aa28982a5607e04e9013ec4043da73b105b` 包含 8 类分诊、UI 表格 schema v3 和记忆导入/恢复边界的 Claude 适配。逐个来源技能、Git blob SHA-256、核心 ZIP 成员状态、Claude 既有入口、行为范围、独立回归和 MIT 许可摘要见[Qoder 方法适配映射](qoder-043-adaptation-map.md)。核心 ZIP 本地构建 SHA-256 为 `2940169ef4b343119938d7e2f636f0ba68b0618c0ab46002f771f4452c4e40ff`，公开资产下载回读仍待验证。
 
 ```text
 MIT License

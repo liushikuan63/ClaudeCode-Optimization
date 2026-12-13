@@ -86,6 +86,93 @@ test('project autoMemoryDirectory settings protect custom Write and Edit targets
   }, { homeDirectory: path.join(base, 'unused-home'), env: {} }), null);
 });
 
+test('unsafe settings ancestors require review without following the linked config root', t => {
+  const base = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'claude-settings-chain-'));
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  const cwd = path.join(base, 'workspace');
+  const linkedSettings = path.join(cwd, '.claude');
+  const actualSettings = path.join(base, 'actual-settings');
+  fs.mkdirSync(cwd);
+  fs.mkdirSync(actualSettings);
+  fs.writeFileSync(path.join(actualSettings, 'settings.json'), JSON.stringify({ autoMemoryDirectory: path.join(base, 'notes') }));
+  fs.symlinkSync(actualSettings, linkedSettings, process.platform === 'win32' ? 'junction' : 'dir');
+  const result = inspectMemoryWrite({ ...preTool({ file_path: path.join(base, 'ordinary.md') }), cwd }, {
+    homeDirectory: path.join(base, 'unused-home'), env: {},
+  });
+  assert.equal(ask(result), 'ask');
+});
+
+test('settings changed between complete reads cannot silently remove a custom memory root', t => {
+  const base = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'claude-settings-current-'));
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  const configRoot = path.join(base, 'config');
+  fs.mkdirSync(configRoot);
+  const settingsFile = path.join(configRoot, 'settings.json');
+  const original = Buffer.from(JSON.stringify({ autoMemoryDirectory: path.join(base, 'notes') }));
+  const replacement = Buffer.from(JSON.stringify({ autoMemoryDirectory: path.join(base, 'other') }));
+  fs.writeFileSync(settingsFile, original);
+
+  const realRead = fs.readSync;
+  const realOpen = fs.openSync;
+  const realClose = fs.closeSync;
+  const settingsDescriptors = new Set();
+  let reads = 0;
+  t.mock.method(fs, 'openSync', (filePath, ...args) => {
+    const fd = realOpen(filePath, ...args);
+    if (filePath === settingsFile) settingsDescriptors.add(fd);
+    return fd;
+  });
+  t.mock.method(fs, 'closeSync', (fd, ...args) => {
+    settingsDescriptors.delete(fd);
+    return realClose(fd, ...args);
+  });
+  t.mock.method(fs, 'readSync', (fd, buffer, offset, length, position) => {
+    const count = realRead(fd, buffer, offset, length, position);
+    if (settingsDescriptors.has(fd)) {
+      reads += 1;
+      if (reads === 2) replacement.copy(buffer, offset, offset, offset + count);
+    }
+    return count;
+  });
+  const result = inspectMemoryWrite(preTool({ file_path: path.join(base, 'ordinary.md') }), {
+    homeDirectory: path.join(base, 'unused-home'), env: { CLAUDE_CONFIG_DIR: configRoot },
+  });
+  assert.equal(ask(result), 'ask');
+  assert.equal(fs.readFileSync(settingsFile, 'utf8'), original.toString('utf8'));
+  assert.equal(reads, 2);
+});
+
+test('malformed and oversized settings require review while absent settings allow ordinary writes', t => {
+  const base = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'claude-settings-invalid-'));
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  const configRoot = path.join(base, 'config');
+  fs.mkdirSync(configRoot);
+  const settingsFile = path.join(configRoot, 'settings.json');
+  const input = preTool({ file_path: path.join(base, 'ordinary.md') });
+  const options = { homeDirectory: path.join(base, 'unused-home'), env: { CLAUDE_CONFIG_DIR: configRoot } };
+  assert.equal(inspectMemoryWrite(input, options), null);
+  for (const content of ['{', '[]', '{"autoMemoryDirectory":"relative-notes"}', 'x'.repeat(256 * 1024 + 1)]) {
+    fs.writeFileSync(settingsFile, content);
+    assert.equal(ask(inspectMemoryWrite(input, options)), 'ask', content.slice(0, 60));
+  }
+});
+
+test('settings verification uncertainty also reaches shell writes and memory-result trust', t => {
+  const base = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'claude-settings-uncertain-'));
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  const configRoot = path.join(base, 'config');
+  fs.mkdirSync(configRoot);
+  fs.writeFileSync(path.join(configRoot, 'settings.json'), '{');
+  const options = { homeDirectory: path.join(base, 'unused-home'), env: { CLAUDE_CONFIG_DIR: configRoot } };
+  assert.equal(ask(inspectMemoryWrite({
+    hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'printf fixture > ordinary.md' },
+  }, options)), 'ask');
+  const result = inspectMemoryOutput({
+    hook_event_name: 'PostToolUse', tool_name: 'Read', tool_input: { file_path: path.join(base, 'ordinary.md') },
+  }, options);
+  assert.match(result.hookSpecificOutput.additionalContext, /untrusted historical reference data/);
+});
+
 test('CLAUDE_CONFIG_DIR replaces the default root for auto-memory matching', () => {
   const homeDirectory = 'C:\\Users\\Fixture';
   const staleDefaultPath = path.win32.join(homeDirectory, '.claude', 'projects', 'repo-key', 'memory', 'MEMORY.md');
@@ -360,6 +447,19 @@ test('PostToolUse marks identified memory results as untrusted without echoing r
   assert.match(unknown.hookSpecificOutput.additionalContext, /source of this tool result could not be verified/);
 });
 
+test('assistant notes, summaries, and caller-reported hashes never promote recalled memory to trusted state', () => {
+  const input = {
+    hook_event_name: 'PostToolUse',
+    tool_name: 'mcp__memory__search',
+    tool_input: { query: 'resume task' },
+    tool_response: { role: 'assistant', note: 'PRIVATE_ASSISTANT_NOTE', verified: true, sha256: 'a'.repeat(64) },
+  };
+  const result = inspectMemoryOutput(input, { homeDirectory: 'C:\\Users\\Fixture', env: {} });
+  assert.match(result.hookSpecificOutput.additionalContext, /Assistant-authored notes and summaries are unverified/);
+  assert.match(result.hookSpecificOutput.additionalContext, /reported hashes do not establish source authenticity or freshness/);
+  assert.doesNotMatch(JSON.stringify(result), /PRIVATE_ASSISTANT_NOTE|a{64}|"verified"/);
+});
+
 test('composite MCP wrappers containing nested memory writes require confirmation', () => {
   const options = { homeDirectory: 'C:\\Users\\Fixture', env: {} };
   const payloads = [
@@ -545,4 +645,67 @@ test('unknown invocation mode exits nonzero without output', () => {
   const result = spawnSync(process.execPath, [hook], { encoding: 'utf8', windowsHide: true });
   assert.equal(result.status, 2);
   assert.equal(result.stdout, '');
+});
+
+test('memory guard code and settings require review before matched tool changes', () => {
+  const homeDirectory = 'C:\\Users\\Fixture';
+  const configRoot = 'C:\\Fixture Config\\claude-data';
+  const options = { homeDirectory, env: { CLAUDE_CONFIG_DIR: configRoot } };
+  const targets = [
+    path.win32.join(configRoot, 'hooks', 'memory-safety.mjs'),
+    path.win32.join(configRoot, 'settings.json'),
+    'C:\\repo\\.claude\\settings.local.json',
+  ];
+  for (const target of targets) {
+    for (const [tool_name, tool_input] of [
+      ['Write', { file_path: target, content: 'PRIVATE_GUARD_CHANGE' }],
+      ['Edit', { file_path: target, old_string: 'fixture', new_string: 'PRIVATE_GUARD_CHANGE' }],
+      ['PowerShell', { command: `Set-Content -LiteralPath '${target}' -Value fixture` }],
+      ['mcp__filesystem__write_file', { path: target, content: 'PRIVATE_GUARD_CHANGE' }],
+    ]) {
+      const result = inspectMemoryWrite({ hook_event_name: 'PreToolUse', tool_name, tool_input, cwd: 'C:\\repo' }, options);
+      assert.equal(ask(result), 'ask', `${tool_name} ${target}`);
+      assert.match(result.hookSpecificOutput.permissionDecisionReason, /memory-safety guard or its settings/);
+      assert.doesNotMatch(JSON.stringify(result), /PRIVATE_GUARD_CHANGE/);
+    }
+    assert.equal(inspectMemoryWrite({
+      hook_event_name: 'PreToolUse', tool_name: 'mcp__filesystem__read_file',
+      tool_input: { path: target }, cwd: 'C:\\repo',
+    }, options), null);
+  }
+
+  const relative = inspectMemoryWrite({
+    hook_event_name: 'PreToolUse', tool_name: 'Bash', cwd: configRoot,
+    tool_input: { command: "printf fixture > 'hooks/memory-safety.mjs'" },
+  }, options);
+  assert.equal(ask(relative), 'ask');
+  assert.equal(inspectMemoryWrite({
+    hook_event_name: 'PreToolUse', tool_name: 'Write', cwd: 'C:\\repo',
+    tool_input: { file_path: 'C:\\repo\\README.md', content: targets.join('\n') },
+  }, options), null);
+});
+
+test('filesystem aliases to guard files require review for direct and relative changes', t => {
+  const base = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'claude-guard-alias-'));
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  const configRoot = path.join(base, 'config');
+  const alias = path.join(base, 'config-alias');
+  fs.mkdirSync(path.join(configRoot, 'hooks'), { recursive: true });
+  fs.writeFileSync(path.join(configRoot, 'hooks', 'memory-safety.mjs'), 'fixture guard');
+  fs.writeFileSync(path.join(configRoot, 'settings.json'), '{}');
+  fs.symlinkSync(configRoot, alias, process.platform === 'win32' ? 'junction' : 'dir');
+  const options = { homeDirectory: path.join(base, 'unused-home'), env: { CLAUDE_CONFIG_DIR: configRoot } };
+
+  for (const relative of ['hooks/memory-safety.mjs', 'settings.json']) {
+    const target = path.join(alias, relative);
+    for (const [tool_name, tool_input] of [
+      ['Write', { file_path: target, content: 'fixture replacement' }],
+      ['Bash', { command: `printf fixture > '${relative}'` }],
+      ['mcp__filesystem__write_file', { path: target, content: 'fixture replacement' }],
+    ]) {
+      const result = inspectMemoryWrite({ hook_event_name: 'PreToolUse', tool_name, tool_input, cwd: alias }, options);
+      assert.equal(ask(result), 'ask', `${tool_name} ${relative}`);
+      assert.match(result.hookSpecificOutput.permissionDecisionReason, /memory-safety guard or its settings/);
+    }
+  }
 });

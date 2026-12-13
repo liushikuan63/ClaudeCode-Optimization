@@ -1,6 +1,28 @@
 # Changelog
 
-## v0.0.9 (2026-12-11)
+## v0.0.10 candidate (2026-12-13)
+
+### English
+
+- Pin the adapted refusal-triage guidance to Qoder-Optimization v0.4.2 at commit `e01e633f481d37d1da8fe5011017ec417172ebf9`, preserve the upstream MIT notice, and distinguish model refusal from platform or service controls, tool permissions, missing context, and connection failures.
+- Adapt eight Qoder triage groups for desktop updates, Actions attempt evidence, WebView2, Electron/ASAR, HID, realtime delivery, SPA/static assets, and schema-v3 table measurement. Each maps to an existing Claude skill with positive and negative router coverage. Qoder source commit `36a05aa28982a5607e04e9013ec4043da73b105b` and all 30 Git-blob SHA-256 values are pinned in the adaptation map. Public core ZIP readback remains pending.
+- Add a bounded read-only ASAR helper and isolated self-test, plus schema-v3 table assertions that require an independent coverage manifest and report missing coverage as `INCONCLUSIVE`.
+- Extend memory guidance for current-source trust, archive batch isolation, SQLite transaction boundaries, logical quarantine, `historical-promoted-unverified`, and verified cross-device recovery. Claude package behavior remains scoped to its registered hooks and skills.
+- Recheck settings-file bytes and path identity before using `autoMemoryDirectory`; malformed, unsafe, or changing settings remain uncertain and require review on relevant writes and recalled results.
+- Keep assistant-authored notes and summaries unverified, and do not treat caller-reported hashes as proof of current source content.
+- Register `PreToolUse` with `onFailure: block` so hook failures block matched tool calls on Claude Code 2.1.295 or newer. Document the actual event and automatic-memory coverage boundaries.
+
+### 简体中文
+
+- 将适配的误拒分诊规则固定到 Qoder-Optimization v0.4.2 源码提交 `e01e633f481d37d1da8fe5011017ec417172ebf9`，保留上游 MIT 声明，并区分模型拒答、平台或服务控制、工具权限、上下文缺失与连接故障。
+- 适配 Qoder 八类分诊方法，覆盖桌面更新、Actions attempt 证据、WebView2、Electron/ASAR、HID、实时消息、SPA/静态资源和 schema v3 表格量测。每类映射到 Claude 既有技能并提供路由正负例；最终不可变 Qoder 来源 pin 待上游源码冻结后补入。
+- 增加有界只读取证 ASAR 工具及隔离自测，并提供要求独立 coverage manifest 的 schema v3 表格断言。覆盖缺失时返回 `INCONCLUSIVE`。
+- 补充当前来源可信度、归档批次隔离、SQLite 事务边界、逻辑隔离、`historical-promoted-unverified` 和跨设备恢复校验方法。Claude 包行为仍限定在自身已注册 hook 与技能范围内。
+- 使用 `autoMemoryDirectory` 前复验设置文件字节和路径身份。设置损坏、路径不安全或两次读取不一致时保留不确定状态，对相关写入和召回结果要求复核。
+- 助手生成的笔记和摘要保持未验证状态，调用方报告的哈希不作为当前来源内容的证明。
+- 为 `PreToolUse` 注册 `onFailure: block`，在 Claude Code 2.1.295 及更新版本上使匹配工具调用在 hook 故障时阻断，并记录真实事件与自动记忆覆盖边界。
+
+## v0.0.9 candidate (2026-12-11; not separately released)
 
 - Keep ordinary ETL and other safe-completion requests out of refusal triage unless the prompt ties them to an explicit prior refusal. Preserve routing for requests to review or safely complete a refused task.
 - Pin the adapted triage skill and its MIT notice to Qoder-Optimization v0.4.1, and cite the XSTest NAACL 2024 paper.

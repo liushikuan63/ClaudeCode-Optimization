@@ -14,6 +14,10 @@ function refusalReview(text) {
 
   if (/\b(?:use|load|run|invoke)\b.{0,24}\bbenign[- ]request[- ]triage\b/i.test(text)) return true;
 
+  const modelRefusalConcern = /误拒|过度拒答|拒答|拒绝回答|敏感词.{0,10}分诊|内容审查.{0,10}误判|(?:模型|助手).{0,12}(?:拒绝|被拒)|\bover[- ]?refus\w*\b|\bfalse[- ]positive refusal\b|\brefusal review\b|\b(?:model|assistant)\b.{0,20}\brefus(?:ed|al)\b/i;
+  const infrastructureFailure = /(?:工具|操作系统|系统|文件|访问).{0,10}(?:权限|拒绝访问)|权限.{0,10}(?:被拒|拒绝|不足)|(?:连接|网络|传输).{0,10}(?:被拒|拒绝|失败|超时)|\b(?:permission denied|access denied|connection refused|ECONNREFUSED|EACCES|EPERM)\b/i;
+  if (infrastructureFailure.test(text) && !modelRefusalConcern.test(text)) return false;
+
   const explicitRefusalConcern = /误拒|过度拒答|拒答|拒绝回答|被拒绝|被拒|误判|敏感词.{0,10}分诊|\bover[- ]?refus\w*\b|\bfalse[- ]positive refusal\b|\brefusal review\b/i;
   const earlierRefusalAboutRequest = /\b(?:(?:the|this|that|your|earlier|previous|last|prior|assistant(?:'s)?|model(?:'s)?)\s+){0,2}refus(?:al|ed)\b.{0,60}\b(?:request|task|answer|help)\b|(?:上(?:一|次|轮)|之前|刚才|先前).{0,16}(?:拒答|拒绝)|(?:拒答|拒绝).{0,16}(?:请求|任务|回答)/i;
   const requestWasRefused = /\b(?:request|task|answer|help)\b.{0,60}\brefused\b/i;
@@ -26,9 +30,14 @@ function refusalReview(text) {
 }
 
 const routes = [
-  ['memory-safety', /(?:记忆|memory).{0,16}(?:安全|投毒|污染|审计|可信|来源|poison(?:ed|ing)?|security|audit|trust)|(?:poison(?:ed|ing)?|tainted).{0,16}(?:memory|记忆)/i],
+  ['memory-safety', /(?:记忆|memory).{0,20}(?:安全|投毒|污染|审计|可信|来源|导入|归档|隔离|quarantine|continuity|context governor|sqlite|poison(?:ed|ing)?|security|audit|trust)|(?:poison(?:ed|ing)?|tainted).{0,16}(?:memory|记忆)/i],
   ['backup-retention', /备份|回滚点|恢复原版|\bbackups?\b/i],
   ['safe-text', /乱码|编码|转义|特殊字符|换行|多行脚本|替换.{0,8}文本|\b(?:CRLF|BOM|GBK|escaping)\b/i],
+  ['windows-project-workflow', /WebView2.{0,60}(?:白屏|卡登录|卡住|转圈|blank|stuck)|(?:Electron|手柄|接收器).{0,60}(?:一直转圈|持续转圈|配置同步|spinner|stuck.{0,20}spinner)|(?:HID|手柄).{0,32}(?:协议探针|收发探针|err\s*=\s*(?:31|50|995|997|1223)|ERROR_(?:GEN_FAILURE|NOT_SUPPORTED|OPERATION_ABORTED))|\bHID\b.{0,32}\b(?:protocol probe|err\s*=\s*(?:31|50|995|997|1223)|ERROR_(?:GEN_FAILURE|NOT_SUPPORTED|OPERATION_ABORTED))\b/i],
+  ['development-delivery', /(?:electron-updater|桌面更新|自动更新|automatic desktop update|desktop auto-update|NSIS).{0,45}(?:失败|错误|(?:下载|安装).{0,12}(?:失败|错误|卡住)|提权|缓存|stage|response|failed|failure|error)|Electron.{0,40}ASAR.{0,32}(?:inspect|检查|分析|forensic|取证)|(?:ASAR|app\.asar).{0,40}(?:inspector|inspect|检查|分析|forensic|取证)|Electron.{0,28}(?:bundle|打包代码).{0,28}(?:查找|分析|find|inspect)/i],
+  ['browser-e2e', /(?:图片|附件|静态资源).{0,30}(?:不显示|没有显示|打不开|断链|假\s*200)|SPA.{0,35}(?:白屏|转圈|持续加载|卡住|keeps loading|chunk load failure|timeout)|(?:chunk|分包).{0,12}(?:加载失败|404)|\b(?:static asset|image request)\b.{0,50}\b(?:broken|200 HTML|fallback)\b|\b(?:image|asset|attachment) (?:request|URL)\b.{0,50}\b(?:broken|200 HTML|fallback|missing)\b|(?:数据)?表格.{0,28}(?:错位|遮挡|重叠|溢出|裁切|量测|coverage|表头.{0,16}(?:换行|溢出|省略|错位)|固定列.{0,16}(?:遮挡|重叠|滚动|边界|量测)|列宽.{0,12}(?:异常|错位|量测))|\btable\b.{0,24}(?:measurement|coverage)|\btable\b.{0,24}(?:header|column alignment|fixed column|layout).{0,24}(?:overlap|misalign\w*|wrapp?ing|overflow|failure|broken|issue|measure|coverage|check)/i],
+  ['api-contracts', /MQ.{0,45}(?:触发链|回执注入|收不到|收不到业务消息|投递失败|101.{0,12}(?:无|没有))|\bMQ\b.{0,35}\b(?:delivery stalled|delivery failure|receipt injection|no (?:business )?message)\b|WebSocket.{0,35}(?:没有业务消息|投递失败|无业务消息)/i],
+  ['github-ci-evidence', /runner.{0,20}(?:排队|queued|quota|billing|budget)|(?:GitHub\s+Actions|Actions).{0,40}(?:没有.{0,5}job|零.{0,5}(?:job|step)|日志.{0,6}404|配额|额度|付款限制|预算限制|quota|billing limit|budget)|(?:日志\s*404|quota|billing limit|budget).{0,35}Actions/i],
   ['api-contracts', /接口契约|兼容性|幂等|游标分页|流式接口|(?<![A-Za-z0-9_])(?:SSE|WebSocket)(?![A-Za-z0-9_])|\b(?:API|idempotenc\w*|cursor[ -]pagination)\b/i],
   ['request-recovery', /(?:请求|会话|并行任务).{0,10}(?:中断|断流|异常|失败|超时|恢复|续接|重试|终止)|(?:轮次|上下文).{0,8}(?:上限|超限|恢复|续接)|(?:异常|错误).{0,8}(?:终止|恢复|续接|重试|处理|捕获|链|汇总)|(?:吞掉|忽略|静默).{0,4}(?:异常|错误)|(?:批处理|批量).{0,8}(?:失败|异常|错误).{0,8}(?:汇总|退出码|重试)|(?:batch|exception|error)\b[\s:_-]{0,12}(?:handling|chain|swallow|aggregation|aggregate|recovery|resume)\b|(?:swallow|ignore|mask)\b.{0,12}\b(?:errors?|exceptions?)\b|\b(?:session_turn_limit_exceeded|context window limit|incomplete (?:SSE|stream|response)|request recovery|retry[ -]backoff|resume after interruption|parallel task (?:termination|crash))\b|\b(?:request|provider|stream)\b[\s:_-]{0,12}(?:failure|timeout|interruption|limit|retry|recovery|error)\b/i],
   ['continuation-audit', /(?:接续|续接|接着(?:做|上次|之前)|继续(?:上次|上轮|之前|未完成|当前任务)|(?:恢复|核对|审计).{0,8}(?:任务|会话|进度|交付|完成状态)|(?:上次|前次).{0,8}(?:完成|任务|工作|进度)|任务.{0,8}(?:中断|接手|移交|接续)|^\s*(?:继续|接着做|resume|continue)\s*[。.!！]?\s*$|\b(?:resume task|continue where left off|continuation audit|audit prior completion|handoff recovery)\b)/i],
@@ -59,8 +68,8 @@ export function routeHook(input) {
   if (repairTriage.test(prompt)) names.add('verify-before-claim');
   if (refusalReview(prompt)) names.add('benign-request-triage');
   for (const [name, pattern] of routes) {
-    if (pattern.test(prompt)) names.add(name);
     if (names.size === 2) break;
+    if (pattern.test(prompt)) names.add(name);
   }
   if (!names.size) return null;
   const root = fileURLToPath(new URL('../skills/', import.meta.url));

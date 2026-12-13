@@ -15,5 +15,18 @@ description: 检查 GitHub Actions、PR 检查、失败 job 或 CI 成本证据�
 
 ## 成本与授权
 
+- 对零 job、零 step、日志 404、runner 排队或 quota 怀疑，先只读取本仓 workflow 和对应 run。读取 run 对象的 `run_attempt`，随后用同一 attempt 查看 run、paginated jobs 及每个 `check_run_url` 对应的 annotations；不要把 rerun 前后的 attempt 与 check-run ID 混在一起。
+
+```text
+gh api repos/<owner>/<repo>/actions/runs/<run-id> --jq '{id,run_attempt,head_sha,status,conclusion,event}'
+gh run view <run-id> --repo <owner/repo> --attempt <attempt-number> --json attempt,headSha,status,conclusion,url
+gh api "repos/<owner>/<repo>/actions/runs/<run-id>/attempts/<attempt-number>/jobs?per_page=100" --paginate --jq '.jobs[] | {id,run_attempt,check_run_url,name,status,conclusion}'
+gh api "repos/<owner>/<repo>/check-runs/<check-run-id>/annotations?per_page=100" --paginate
+```
+
+- Obtain `check-run-id` only from the `check_run_url` in that same attempt's paginated jobs. `404`, no logs, short duration or no jobs can also result from permissions, cancellation, log retention, incorrect IDs or unavailable API access. Only an explicit billing/plan annotation establishes evidence of that run's quota restriction. Keep authentication errors as evidence-channel prerequisites.
+- For a control, compare a successful run using the same repository, workflow and runner class. Do not dispatch, cancel, or rerun work as an implicit diagnostic action.
 - 对成本/耗时优化沿 workflow → 调用脚本 → 实际生成器/门禁追踪；分别报告实测时间、计费费率来源和估算。省时不能靠绕过质量门禁或隐去取消任务。
+
+The source files and current pin state for this attempt-bound Actions workflow are recorded in the [Qoder method adaptation map](../benign-request-triage/references/qoder-043-adaptation-map.md).
 - 重新运行、取消任务、改收费配置、推送和部署分别需要当前授权。报告远端失败的原始证据与本地复现边界，不把本地测试冒充 CI 通过。

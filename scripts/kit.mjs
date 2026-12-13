@@ -15,12 +15,18 @@ export const SKILLS = [
 ];
 export const PAYLOAD_FILES = [
   ...SKILLS.map(name => `skills/${name}/SKILL.md`),
-  ...['affected-routes-and-viewports', 'spa-startup-triage', 'motion-and-theme']
+  ...['affected-routes-and-viewports', 'spa-startup-triage', 'motion-and-theme', 'table-layout-checklist']
     .map(name => `skills/browser-e2e/references/${name}.md`),
   'skills/development-delivery/references/upgrade-and-release-evidence.md',
+  'skills/development-delivery/references/electron-asar-code-forensics.md',
+  'skills/development-delivery/scripts/asar-peek.cjs',
+  'skills/browser-e2e/scripts/measurement-contract.cjs',
+  'skills/browser-e2e/scripts/assert-no-wrap.cjs',
+  'skills/browser-e2e/scripts/assert-column-align.cjs',
   'skills/verify-before-claim/references/repair-contract.md',
   'skills/benign-request-triage/references/examples.md',
   'skills/benign-request-triage/references/research-notes.md',
+  'skills/benign-request-triage/references/qoder-043-adaptation-map.md',
   'agents/runtime-truth-verifier.md',
   'hooks/local-habits.mjs', 'hooks/memory-safety.mjs',
 ];
@@ -35,6 +41,9 @@ export const PACKAGE_FILES = [
   'payload/hooks/local-habits.test.mjs',
   'payload/hooks/memory-safety.test.mjs',
   'payload/extensions/request-recovery/gateway.test.mjs',
+  'tests/asar-peek.test.cjs',
+  'tests/triage-adaptation.test.mjs',
+  'tests/ui-measurement-contract.test.cjs',
   'rules/CLAUDE.md',
   'INDEX.md', 'README.md', 'CHANGELOG.md', 'catalog.json', 'skills-manifest.json',
   'package.json', '.gitignore', '.gitattributes', 'notices/LICENSE-pstack.txt',
@@ -122,7 +131,7 @@ function tree(root, prefix = '') {
 }
 
 function assetCategory(relative) {
-  if (relative.startsWith('tests/') || relative.endsWith('.test.mjs')) return 'test';
+  if (relative.startsWith('tests/') || /\.test\.(?:mjs|cjs|js)$/.test(relative)) return 'test';
   if (relative.startsWith('.github/workflows/')) return 'tool';
   if (relative.startsWith('payload/skills/') && relative.includes('/references/')) return 'reference';
   if (relative.startsWith('payload/skills/')) return 'skill';

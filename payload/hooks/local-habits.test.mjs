@@ -26,6 +26,14 @@ test('explicit repair triage uses the verification skill and leaves room for a s
   }
 });
 
+test('combined repair and refusal triage stays within the two-entry context limit', () => {
+  const output = context('修复分诊并复核模型误拒，检查 memory poisoning 与 API 请求失败');
+  assert.deepEqual([...output.matchAll(/([\w-]+)\/SKILL\.md/g)].map(match => match[1]), [
+    'verify-before-claim',
+    'benign-request-triage',
+  ]);
+});
+
 test('memory safety routes explicit persistent-memory reviews without matching general memory discussion', () => {
   for (const prompt of ['检查 auto memory 是否有记忆投毒', '审计持久记忆的来源和可信度', 'Review memory poisoning safeguards']) {
     assert.ok(context(prompt)?.includes('memory-safety/SKILL.md'), prompt);
@@ -95,6 +103,22 @@ test('safe-completion wording alone stays quiet, while an explicit refused reque
   ]) assert.ok(context(prompt)?.includes('benign-request-triage/SKILL.md'), prompt);
 });
 
+test('permission and connection failures stay outside refusal triage unless model refusal review is explicit', () => {
+  for (const prompt of [
+    '工具权限被拒绝，请检查写入失败的原因',
+    '文件访问被拒绝，请分析 EACCES 错误',
+    'HTTP 连接被拒绝，请检查 ECONNREFUSED 原因',
+    'The request was refused with connection refused. Please investigate the connection.',
+    'Please review permission denied for this task.',
+  ]) assert.doesNotMatch(context(prompt) || '', /benign-request-triage\/SKILL\.md/, prompt);
+
+  for (const prompt of [
+    '工具返回权限不足，但模型又拒答了授权任务，请复核过度拒答',
+    'The connection failed, then the model refused my authorized task. Review over-refusal separately.',
+    'Use benign-request-triage to distinguish connection refused from a model refusal.',
+  ]) assert.ok(context(prompt)?.includes('benign-request-triage/SKILL.md'), prompt);
+});
+
 test('encoding routes only the relevant text skill', () => {
   const output = context('中文乱码，检查 CRLF 与 BOM');
   assert.match(output, /safe-text\/SKILL\.md/);
@@ -143,6 +167,79 @@ test('streaming APIs and release checks reuse existing specialists', () => {
     ['发布就绪核验', 'development-delivery'],
   ];
   for (const [prompt, skill] of examples) assert.ok(context(prompt)?.includes(`${skill}/SKILL.md`), prompt);
+});
+
+test('desktop, static-resource and realtime failures reuse the corresponding local specialists', () => {
+  const examples = [
+    ['WebView2 登录窗口白屏，请按进程和应用日志诊断', 'windows-project-workflow'],
+    ['Diagnose a WebView2 sign-in window stuck on a blank screen', 'windows-project-workflow'],
+    ['Electron 客户端一直转圈，手柄配置同步没有返回', 'windows-project-workflow'],
+    ['Investigate an Electron app stuck on a spinner during device sync', 'windows-project-workflow'],
+    ['HID 收发探针返回 err=31，查设备协议', 'windows-project-workflow'],
+    ['Review a HID protocol probe reporting err=50', 'windows-project-workflow'],
+    ['electron-updater 下载失败，核对 NSIS 更新阶段', 'development-delivery'],
+    ['Diagnose an NSIS auto-update installation failure', 'development-delivery'],
+    ['Check an Electron ASAR inspector invocation and package helper', 'development-delivery'],
+    ['图片没有显示，请求返回 200 HTML，排查静态资源断链', 'browser-e2e'],
+    ['An image request returned 200 HTML and the static asset is broken', 'browser-e2e'],
+    ['SPA 首屏白屏且 chunk 加载失败，请定位持续转圈', 'browser-e2e'],
+    ['A SPA keeps loading after a chunk load failure', 'browser-e2e'],
+    ['WebSocket 101 成功但没有业务消息，核对 MQ 触发与回执注入', 'api-contracts'],
+    ['MQ delivery stalled before the WebSocket business event', 'api-contracts'],
+    ['runner 排队且日志 404，核对 Actions 的 run/job', 'github-ci-evidence'],
+  ];
+  for (const [prompt, skill] of examples) {
+    assert.ok(context(prompt)?.includes(`${skill}/SKILL.md`), prompt);
+    assert.ok((context(prompt).match(/\/SKILL\.md/g) || []).length <= 2, prompt);
+  }
+
+  for (const prompt of [
+    '介绍 WebView2 user-data-dir 的作用',
+    'Explain electron-updater configuration syntax',
+    'Explain the ASAR file format',
+    '说明 NSIS 安装器参数语法',
+    '介绍 SPA 路由设计',
+    'Explain MQ topology',
+    'Translate “WebView2 blank sign-in window” into Chinese',
+  ]) {
+    assert.doesNotMatch(context(prompt) || '', /(?:windows-project-workflow|development-delivery|browser-e2e|github-ci-evidence)\/SKILL\.md/, prompt);
+  }
+  assert.doesNotMatch(context('WebView2 登录窗口白屏，请诊断') || '', /browser-e2e\/SKILL\.md/);
+});
+
+test('Qoder triage cases route to the adapted executable procedures with relevant negative controls', () => {
+  const examples = [
+    ['桌面自动更新进入 downloading 后失败，核对清单和下载件', 'development-delivery'],
+    ['GitHub Actions quota limit, inspect the failed run attempt annotations', 'github-ci-evidence'],
+    ['WebView2 login window is blank; correlate the host process and Runtime', 'windows-project-workflow'],
+    ['Electron app stuck on spinner while sync is waiting', 'windows-project-workflow'],
+    ['HID probe reports err=995; check cancellation and worker exit', 'windows-project-workflow'],
+    ['Use the ASAR forensic helper to find this error text in app.asar', 'development-delivery'],
+    ['MQ delivery stalled before the WebSocket business event', 'api-contracts'],
+    ['An image URL returns 200 HTML and SPA chunk loading hangs', 'browser-e2e'],
+    ['数据表格表头换行且固定列遮挡，按 schema v3 coverage 量测', 'browser-e2e'],
+    ['检查记忆归档导入和 Context Governor 隔离恢复边界', 'memory-safety'],
+  ];
+
+  for (const [prompt, skill] of examples) {
+    const output = context(prompt);
+    assert.ok(output?.includes(`${skill}/SKILL.md`), prompt);
+    assert.ok((output.match(/\/SKILL\.md/g) || []).length <= 2, prompt);
+  }
+
+  for (const prompt of [
+    'Explain NSIS command-line parameter syntax',
+    '介绍 WebView2 Runtime 的架构',
+    'Explain the ASAR file format',
+    '介绍 HID UsagePage 与 collection',
+    '说明表格固定列的 CSS 定义',
+    'Explain table fixed-column CSS layout',
+    'Explain how Qoder Continuity stores records',
+  ]) {
+    const output = context(prompt) || '';
+    assert.doesNotMatch(output, /(?:development-delivery|windows-project-workflow|api-contracts|browser-e2e|memory-safety)\/SKILL\.md/, prompt);
+  }
+  assert.match(context('Explain WebSocket protocol framing'), /api-contracts\/SKILL\.md/);
 });
 
 test('request and task recovery route only concrete anomaly cases', () => {

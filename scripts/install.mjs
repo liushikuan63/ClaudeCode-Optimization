@@ -36,6 +36,9 @@ function settingsFrom(before) {
           if (hook.timeout !== undefined && (typeof hook.timeout !== 'number' || !Number.isFinite(hook.timeout) || hook.timeout <= 0)) {
             throw new Error('Invalid settings.json: timeout must be positive');
           }
+          if (hook.onFailure !== undefined && !['continue', 'block'].includes(hook.onFailure)) {
+            throw new Error('Invalid settings.json: onFailure must be continue or block');
+          }
         }
       }
     }
@@ -78,7 +81,13 @@ function mergeCommandHook(settings, event, script, args, matcher) {
     }
   }
   if (matches.length > 1) throw new Error(`Duplicate kit hook entries for ${event}; resolve them before installation`);
-  const desired = { type: 'command', command: process.execPath, args, timeout: 3 };
+  const desired = {
+    type: 'command',
+    command: process.execPath,
+    args,
+    timeout: 3,
+    ...(event === 'PreToolUse' ? { onFailure: 'block' } : {}),
+  };
   if (matches.length) {
     const { group, index } = matches[0];
     if (group.matcher !== matcher) throw new Error(`Managed ${event} hook has a different matcher; review it before installation`);

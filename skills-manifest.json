@@ -1,6 +1,6 @@
 {
   "package_name": "claude-code-optimization",
-  "version": "0.0.9",
+  "version": "0.0.10",
   "generated": "deterministic-from-package-bytes",
   "skills": [
     {
@@ -112,7 +112,11 @@
         "payload/skills/browser-e2e/SKILL.md",
         "payload/skills/browser-e2e/references/affected-routes-and-viewports.md",
         "payload/skills/browser-e2e/references/motion-and-theme.md",
-        "payload/skills/browser-e2e/references/spa-startup-triage.md"
+        "payload/skills/browser-e2e/references/spa-startup-triage.md",
+        "payload/skills/browser-e2e/references/table-layout-checklist.md",
+        "payload/skills/browser-e2e/scripts/assert-column-align.cjs",
+        "payload/skills/browser-e2e/scripts/assert-no-wrap.cjs",
+        "payload/skills/browser-e2e/scripts/measurement-contract.cjs"
       ]
     },
     {
@@ -140,7 +144,9 @@
       "route": "development-delivery",
       "files": [
         "payload/skills/development-delivery/SKILL.md",
-        "payload/skills/development-delivery/references/upgrade-and-release-evidence.md"
+        "payload/skills/development-delivery/references/electron-asar-code-forensics.md",
+        "payload/skills/development-delivery/references/upgrade-and-release-evidence.md",
+        "payload/skills/development-delivery/scripts/asar-peek.cjs"
       ]
     },
     {
@@ -214,6 +220,7 @@
       "files": [
         "payload/skills/benign-request-triage/SKILL.md",
         "payload/skills/benign-request-triage/references/examples.md",
+        "payload/skills/benign-request-triage/references/qoder-043-adaptation-map.md",
         "payload/skills/benign-request-triage/references/research-notes.md"
       ]
     }

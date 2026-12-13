@@ -8,6 +8,7 @@ This repository is a public source tree for an opt-in Claude Code toolkit. Start
 - [Skill manifest](skills-manifest.json) — the on-demand skills, their route names, and source files.
 - [CHANGELOG.md](CHANGELOG.md) — release highlights by version.
 - [Qoder-Optimization MIT notice](notices/LICENSE-qoder-benign-request-triage.txt) — license for the adapted request-triage skill.
+- [Qoder v0.4.3 method adaptation map](payload/skills/benign-request-triage/references/qoder-043-adaptation-map.md) — eight triage groups, Claude skill mappings, verification boundaries, pending source identity, and MIT attribution.
 - `npm run assets:check` verifies both generated manifests; `npm run assets:write` regenerates them from the package allowlist.
 - `npm run validate` checks the package structure and manifest freshness. `npm test` runs the offline regression suite.
 
