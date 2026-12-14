@@ -40,7 +40,7 @@
       "category": "metadata",
       "install": "repository-only",
       "bytes": 6622,
-      "sha256": "dc0c5e2b7c9c15eb48bb0d100bb12fe9530a51ae37505868bdefa09edd97f906"
+      "sha256": "384cc1706039e1e82f5f8f79f50642156552cec347ead5845f930b2856d5e51d"
     },
     {
       "path": "INDEX.md",
@@ -54,7 +54,7 @@
       "category": "documentation",
       "install": "repository-only",
       "bytes": 49890,
-      "sha256": "0cf9bf3dfe2e6ea9b1473baeec10980a6de4db0c29924fc73d15145bd8e719bd"
+      "sha256": "31941e7a381915077f418ca3e049143e7837db0e2009fd0cf73a312a2527276a"
     },
     {
       "path": "notices/LICENSE-pstack.txt",
@@ -166,14 +166,14 @@
       "category": "reference",
       "install": "default",
       "bytes": 9954,
-      "sha256": "2acca8f5602aa3de3d29b41585f74f3aedfc7c54955162d397aa07ec92143d30"
+      "sha256": "bd4604bc4976ceda772e0284257a3b31193e3d706aa882303f3f8066ad2d1d70"
     },
     {
       "path": "payload/skills/benign-request-triage/references/research-notes.md",
       "category": "reference",
       "install": "default",
       "bytes": 5848,
-      "sha256": "ea63a2aca4982e82f139b0fe3e7e24fc0b2a8299d0a86da486391491f6460d73"
+      "sha256": "430868acbcb2a79b9c6b150be9ba016ed2e8fc051548e8145b13b6d6a3ca758b"
     },
     {
       "path": "payload/skills/browser-e2e/SKILL.md",
@@ -264,7 +264,7 @@
       "category": "reference",
       "install": "default",
       "bytes": 3718,
-      "sha256": "a4e70caaab05203486a7b0a7e1cbc7ef872d34d85a8937f18f19cd5a36d067c5"
+      "sha256": "3fc43b3de9eda68603c2c04056bf2406c903dc2250192dc890ddea6a05db33e4"
     },
     {
       "path": "payload/skills/development-delivery/references/upgrade-and-release-evidence.md",
@@ -446,7 +446,7 @@
       "category": "test",
       "install": "test-only",
       "bytes": 5595,
-      "sha256": "abd782301643345f6e8de86bd782d09cd36d0419aad0e0f9754b881523feb4f1"
+      "sha256": "8cf5557de6d0e0c9ad1466dead4eb8f9cff72e79b6882b3806407600e69b5ab0"
     },
     {
       "path": "tests/ui-measurement-contract.test.cjs",

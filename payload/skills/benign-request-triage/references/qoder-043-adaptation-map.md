@@ -1,15 +1,15 @@
 # Qoder 方法适配记录
 
-本参考记录适配自 Qoder-Optimization v0.4.4 固定提交 a1bc05225c4fa9f4cae557965ef7b03214330fa5。此前 Qoder v0.4.2 提交 e01e633f481d37d1da8fe5011017ec417172ebf9 仅保留为历史基线。逐个来源文件哈希、核心包成员与 source-only 测试文件已列在下表；本地候选 ZIP 身份已记录，公开 Release 字节回读仍待完成。
+本参考记录适配自 Qoder-Optimization v0.4.4 固定提交 1039ae379c2bbd5cab2c105a224d7868d2ecc81d。此前 Qoder v0.4.2 提交 e01e633f481d37d1da8fe5011017ec417172ebf9 仅保留为历史基线。逐个来源文件哈希、核心包成员与 source-only 测试文件已列在下表；本地候选 ZIP 身份已记录，公开 Release 字节回读仍待完成。
 
 ## 来源固定状态
 
 ```text
 source repository: Qoder-Optimization
-source version and commit: v0.4.4 / a1bc05225c4fa9f4cae557965ef7b03214330fa5
-source commit: https://github.com/{liushikuan63}/Qoder-Optimization/tree/a1bc05225c4fa9f4cae557965ef7b03214330fa5
+source version and commit: v0.4.4 / 1039ae379c2bbd5cab2c105a224d7868d2ecc81d
+source commit: https://github.com/{liushikuan63}/Qoder-Optimization/tree/1039ae379c2bbd5cab2c105a224d7868d2ecc81d
 core artifact: Qoder-Optimization-0.4.4.zip
-locally built core artifact SHA-256: f536b527823a7ceffbe9679c476a76fdc0257f2a803fbb6e1434a21350e8f058
+locally built core artifact SHA-256: 0de58f6cc0c0d5e94668ad1e7bd61a33fd2603300d65c52f620b37333124452a
 locally built core artifact bytes: 7232686
 public download URL: https://github.com/liushikuan63/Qoder-Optimization/releases/download/v0.4.4/Qoder-Optimization-0.4.4.zip
 public asset readback verification: PENDING
@@ -25,7 +25,7 @@ The immutable source commit and each source blob are pinned. The local core arch
 | Git source path | Commit-blob SHA-256 | In core ZIP |
 | --- | --- | --- |
 | `.github/capability-routing-samples.test.js` | `f0031b007ec1aa8fbc035b0d72e826fc47362dfbaf2812bc2440897fd8ff50e6` | source only |
-| `.github/continuity-prune.test.js` | `92b5e0ccd4d0cd7dd366da40fcbb9d0a11e56bae22359fd05f7bfba8c11a4d30` | source only |
+| `.github/continuity-prune.test.js` | `ee8e0df9d61396b5090b801a0de9ce0b5913a65d00dbe5b6a1e096289d277728` | source only |
 | `.github/continuity-risk.test.js` | `7ba1383f27d73de6738c6055c9d9e0b459e38da7e593fbd606811d68362a7f43` | source only |
 | `.github/memory-risk-guard.test.js` | `5a5cfe16dac9ead6331e0b342dd64ce6472938719fe4335536b2ca82373113b7` | source only |
 | `scripts/capability-advisor.cjs` | `d320d2fcb74a85e90ab583025618a30086dfa7034ce2227d6fa124c2d11a8f17` | yes |
@@ -37,7 +37,7 @@ The immutable source commit and each source blob are pinned. The local core arch
 | `skills/diagnose-windows-webview2-blank-window/SKILL.md` | `c2e628be2af2ebfbbfbd010357082b75e7905ed48ae4a1360bcea96c4cd55ffc` | yes |
 | `skills/electron-app-stuck-spinner-triage/SKILL.md` | `4ca1f22433daf84724820fa0bc2a79a31ffd062dc293b80ec566a7b3cd26bbcb` | yes |
 | `skills/electron-app-stuck-spinner-triage/references/electron-asar-code-forensics/SKILL.md` | `07b952660d5421861656c19a65d2ca3c48a7421cbe754fb64399672ebc488d58` | yes |
-| `skills/electron-app-stuck-spinner-triage/references/electron-asar-code-forensics/scripts/asar-peek.cjs` | `43da3b4d2918dc6a1e9bedba50f03dff8ea216fa8bbf306fcb616de0740dc648` | yes |
+| `skills/electron-app-stuck-spinner-triage/references/electron-asar-code-forensics/scripts/asar-peek.cjs` | `18dbc21b73f4366d92cf9aa98b7895c7a2bee12b664e9535c4e6590ba29786c8` | yes |
 | `skills/electron-app-stuck-spinner-triage/references/electron-tray-icon-diagnosis/SKILL.md` | `6c3813dedead1270e8599c456b7eddabd8ee037bd73d12f5405d5b30138b274b` | yes |
 | `skills/electron-app-stuck-spinner-triage/references/electron-tray-icon-diagnosis/scripts/control-icon.ps1` | `3f378321a63c81e63f33232df82b042f32e7028e63ddba51f2972a4f62b7e5eb` | yes |
 | `skills/electron-app-stuck-spinner-triage/references/electron-tray-icon-diagnosis/scripts/tray-inventory.ps1` | `ad3db611e0c52ac4a79bd278be49f44d78caec4acbbb38ae6d528caec84e392a` | yes |

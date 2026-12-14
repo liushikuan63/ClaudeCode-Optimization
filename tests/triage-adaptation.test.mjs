@@ -88,9 +88,9 @@ test('cross-host methods pin every Qoder source blob and disclose public archive
   for (const sourceSkill of sourceSkills) assert.ok(map.includes(`skills/${sourceSkill}/`), sourceSkill);
   const mappingTable = map.split('## 分诊覆盖映射\n')[1];
   assert.equal(mappingTable.split('\n').filter(line => /^\| `skills\//.test(line)).length, 8);
-  assert.ok(map.includes('source version and commit: v0.4.4 / a1bc05225c4fa9f4cae557965ef7b03214330fa5'));
-  assert.match(map, /^source commit: https:\/\/github\.com\/.+\/Qoder-Optimization\/tree\/a1bc05225c4fa9f4cae557965ef7b03214330fa5$/m);
-  assert.ok(map.includes('locally built core artifact SHA-256: f536b527823a7ceffbe9679c476a76fdc0257f2a803fbb6e1434a21350e8f058'));
+  assert.ok(map.includes('source version and commit: v0.4.4 / 1039ae379c2bbd5cab2c105a224d7868d2ecc81d'));
+  assert.match(map, /^source commit: https:\/\/github\.com\/.+\/Qoder-Optimization\/tree\/1039ae379c2bbd5cab2c105a224d7868d2ecc81d$/m);
+  assert.ok(map.includes('locally built core artifact SHA-256: 0de58f6cc0c0d5e94668ad1e7bd61a33fd2603300d65c52f620b37333124452a'));
   assert.ok(map.includes('locally built core artifact bytes: 7232686'));
   assert.ok(map.includes('public asset readback verification: PENDING'));
   assert.ok(map.includes('LICENSE SHA-256: b22c4b160b3009d41a626c558dcee2e824bddc255752eb33df63c58c591c8149'));
