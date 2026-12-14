@@ -24,7 +24,7 @@ node "$P" fn "$A" --name functionName --hint <observed-byte-offset> --out <isola
 
 ## 来源与许可状态
 
-此方法与随包 `asar-peek.cjs` 适配自 Qoder-Optimization 的 Electron ASAR 取证能力，来源固定到 `v0.4.4` 提交 `f7c15213249753077a5277c25f992855f1596727`。30 个源码文件哈希及本地核心 ZIP SHA-256 `323112511a105d95d0ff3d552f63bd000ec35a29b4fbdfd6331f72aa6e39fa09` 见[Qoder 方法适配记录](../../benign-request-triage/references/qoder-043-adaptation-map.md)。公开资产字节回读仍待验证。
+此方法与随包 `asar-peek.cjs` 适配自 Qoder-Optimization 的 Electron ASAR 取证能力，来源固定到 `v0.4.4` 提交 `f7c15213249753077a5277c25f992855f1596727`。30 个源码文件哈希及本地核心 ZIP SHA-256 `323112511a105d95d0ff3d552f63bd000ec35a29b4fbdfd6331f72aa6e39fa09` 见[Qoder 方法适配记录](../../benign-request-triage/references/qoder-043-adaptation-map.md)。公开核心 ZIP 已完成字节回读，auxiliary assets 因 CDN HTTP 502 未验证。
 
 ```text
 MIT License

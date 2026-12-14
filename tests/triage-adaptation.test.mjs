@@ -101,7 +101,12 @@ test('cross-host methods pin every Qoder source blob and disclose public archive
   assert.ok(map.includes('locally built core artifact bytes: 7247385'));
   assert.ok(map.includes('public download URL: https://github.com/liushikuan63/Qoder-Optimization/releases/download/v0.4.4/Qoder-Optimization-0.4.4.zip'));
   assert.ok(map.includes('public release page: https://github.com/liushikuan63/Qoder-Optimization/releases/tag/v0.4.4'));
-  assert.ok(map.includes('public asset readback verification: PENDING'));
+  assert.ok(map.includes('public asset readback verification: VERIFIED'));
+  assert.ok(map.includes('public asset verifiedAt: 2026-12-14T17:06:04Z'));
+  assert.ok(map.includes('public asset verified SHA-256: 323112511a105d95d0ff3d552f63bd000ec35a29b4fbdfd6331f72aa6e39fa09'));
+  assert.ok(map.includes('public asset verification scope: core ZIP only'));
+  assert.ok(map.includes('auxiliary assets verification: UNVERIFIED (CDN returned HTTP 502)'));
+  assert.match(map, /### releaseVerification\n\n```json[\s\S]*"status": "verified"[\s\S]*"verifiedAt": "2026-12-14T17:06:04Z"[\s\S]*"scope": "core ZIP only"/);
   assert.ok(map.includes('LICENSE SHA-256: b22c4b160b3009d41a626c558dcee2e824bddc255752eb33df63c58c591c8149'));
   const hashTable = map.split('### Qoder source SHA-256\n')[1].split('\n## 分诊覆盖映射')[0];
   const hashRows = hashTable.split('\n').filter(line => /^\| `/.test(line));

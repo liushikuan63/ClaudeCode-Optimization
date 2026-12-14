@@ -1,6 +1,6 @@
 # Qoder 方法适配记录
 
-本参考记录适配自 Qoder-Optimization v0.4.4 固定提交 f7c15213249753077a5277c25f992855f1596727。此前 Qoder v0.4.2 提交 e01e633f481d37d1da8fe5011017ec417172ebf9 仅保留为历史基线。逐个来源文件哈希、核心包成员与 source-only 测试文件已列在下表；本地候选 ZIP 身份已记录，公开 Release 字节回读仍待完成。
+本参考记录适配自 Qoder-Optimization v0.4.4 固定提交 f7c15213249753077a5277c25f992855f1596727。此前 Qoder v0.4.2 提交 e01e633f481d37d1da8fe5011017ec417172ebf9 仅保留为历史基线。逐个来源文件哈希、核心包成员与 source-only 测试文件已列在下表；核心 ZIP 已完成公开 Release 字节回读，验证范围不包含 auxiliary assets。
 
 ## 来源固定状态
 
@@ -13,13 +13,31 @@ locally built core artifact SHA-256: 323112511a105d95d0ff3d552f63bd000ec35a29b4f
 locally built core artifact bytes: 7247385
 public download URL: https://github.com/liushikuan63/Qoder-Optimization/releases/download/v0.4.4/Qoder-Optimization-0.4.4.zip
 public release page: https://github.com/liushikuan63/Qoder-Optimization/releases/tag/v0.4.4
-public asset readback verification: PENDING
+public asset readback verification: VERIFIED
+public asset verifiedAt: 2026-12-14T17:06:04Z
+public asset verified SHA-256: 323112511a105d95d0ff3d552f63bd000ec35a29b4fbdfd6331f72aa6e39fa09
+public asset verification scope: core ZIP only
+auxiliary assets verification: UNVERIFIED (CDN returned HTTP 502)
 source file hashes: 30 Git blobs, 26 members of the core ZIP, 4 source-only test files
 LICENSE SHA-256: b22c4b160b3009d41a626c558dcee2e824bddc255752eb33df63c58c591c8149
 license: MIT
 ```
 
-The immutable source commit and each source blob are pinned. The local core archive was independently built and checked. Its public-release verification remains pending until the published asset is downloaded and compared byte-for-byte. The four `.github/*.test.js` files are source-only because the public core package excludes the `.github` test tree.
+### releaseVerification
+
+```json
+{
+  "status": "verified",
+  "verifiedAt": "2026-12-14T17:06:04Z",
+  "releaseUrl": "https://github.com/liushikuan63/Qoder-Optimization/releases/tag/v0.4.4",
+  "scope": "core ZIP only",
+  "archiveBytes": 7247385,
+  "archiveSha256": "323112511a105d95d0ff3d552f63bd000ec35a29b4fbdfd6331f72aa6e39fa09",
+  "auxiliaryAssets": "unverified: CDN returned HTTP 502"
+}
+```
+
+The immutable source commit and each source blob are pinned. The local core archive was independently built and checked. The published core ZIP was downloaded and compared byte-for-byte at `2026-12-14T17:06:04Z`, with matching `323112511a105d95d0ff3d552f63bd000ec35a29b4fbdfd6331f72aa6e39fa09` and 7,247,385 bytes. This verification covers the core ZIP only. Auxiliary assets were not verified because the CDN returned HTTP 502. The four `.github/*.test.js` files are source-only because the public core package excludes the `.github` test tree.
 
 The three PowerShell scripts under `electron-tray-icon-diagnosis` have distinct Git and ZIP digests. Use the final column to verify each extracted file before any text conversion.
 

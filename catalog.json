@@ -39,8 +39,8 @@
       "path": "CHANGELOG.md",
       "category": "metadata",
       "install": "repository-only",
-      "bytes": 7512,
-      "sha256": "1e346eed779871e5cec6b51c0016ab4d3a8cd59d8e546ee12b46841d31bcbd2d"
+      "bytes": 7802,
+      "sha256": "07e776549f238a92456b5f45e64de586fd9b49654613f44b871fb0eaf57dfe8e"
     },
     {
       "path": "INDEX.md",
@@ -53,8 +53,8 @@
       "path": "README.md",
       "category": "documentation",
       "install": "repository-only",
-      "bytes": 49890,
-      "sha256": "decd806dba462c42e9f63ea9da25b847353b2443efb04e5a09c5f433b9b3d127"
+      "bytes": 50171,
+      "sha256": "0d06e31feefa9fc54ae0b6e547188969abf118849a420edf245046506eaaad96"
     },
     {
       "path": "notices/LICENSE-pstack.txt",
@@ -165,15 +165,15 @@
       "path": "payload/skills/benign-request-triage/references/qoder-043-adaptation-map.md",
       "category": "reference",
       "install": "default",
-      "bytes": 11868,
-      "sha256": "0fa7b3f26164eb85d1771ea02146f2d3571148d35f812eb7519e29a2bc458b22"
+      "bytes": 12725,
+      "sha256": "b3c5c74899cbd672f27d8e19f0b2d3fb85cc69a9c48c98a1e0520d98d597c79c"
     },
     {
       "path": "payload/skills/benign-request-triage/references/research-notes.md",
       "category": "reference",
       "install": "default",
-      "bytes": 5848,
-      "sha256": "dcdc40606e68201e987f38e5bc8f5b17aaa6f8ce88dd76821e73336096cd84cc"
+      "bytes": 5966,
+      "sha256": "048fee509df9f36228c06d28792ed45937bd2be7708b255ce1ba9d64a38373b0"
     },
     {
       "path": "payload/skills/browser-e2e/SKILL.md",
@@ -263,8 +263,8 @@
       "path": "payload/skills/development-delivery/references/electron-asar-code-forensics.md",
       "category": "reference",
       "install": "default",
-      "bytes": 3718,
-      "sha256": "fb74b6c4af0b2d92555e954ccbfdb3157779473e78e5b96994e88ba38b2d9472"
+      "bytes": 3766,
+      "sha256": "7953323534de24b467fea2e516a52c9a250112296419d4007f5c7ab0df3394ed"
     },
     {
       "path": "payload/skills/development-delivery/references/upgrade-and-release-evidence.md",
@@ -445,8 +445,8 @@
       "path": "tests/triage-adaptation.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 6476,
-      "sha256": "b1f8bbbf549702a6f5dcb74a941993bd4fc27e67173ba16042d3918a8770e0cc"
+      "bytes": 7012,
+      "sha256": "b09c97563e6b3f6cf522b1c664613c92b173915696e9d758b75ce3d2233b3132"
     },
     {
       "path": "tests/ui-measurement-contract.test.cjs",
