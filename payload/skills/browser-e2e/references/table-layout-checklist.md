@@ -116,18 +116,37 @@ const waitForLayout = () => new Promise(resolve => {
   requestAnimationFrame(() => requestAnimationFrame(resolve));
 });
 const reachLogicalEdge = async (bodyWrap, edge, direction, config) => {
-  if (!bodyWrap) return false;
-  if (direction === 'ltr') {
-    const target = edge === 'start' ? 0 : Math.max(0, bodyWrap.scrollWidth - bodyWrap.clientWidth);
-    bodyWrap.scrollLeft = target;
+  const inconclusive = reason => ({ reached: false, status: 'inconclusive', reason });
+  if (!bodyWrap) return inconclusive('scroll viewport is missing');
+  if (!['ltr', 'rtl'].includes(direction)) return inconclusive('scroll direction is invalid');
+  const rtl = direction === 'rtl';
+  if (rtl && (typeof config.reachLogicalEdge !== 'function'
+    || typeof config.isAtLogicalEdge !== 'function')) return inconclusive('logical edge adapter is missing');
+  const scrollRange = () => {
+    const { clientWidth, scrollWidth } = bodyWrap;
+    if (!Number.isFinite(clientWidth) || clientWidth <= 0 || !Number.isFinite(scrollWidth)) return 0;
+    return scrollWidth - clientWidth;
+  };
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const range = scrollRange();
+    if (range <= 0) return inconclusive('scroll range is missing, zero, or invalid');
+    const target = edge === 'start' ? 0 : range;
+    if (rtl) {
+      // A void callback delegates verification to isAtLogicalEdge. A failed move takes precedence.
+      if (await config.reachLogicalEdge(bodyWrap, edge) === false) return inconclusive('logical edge adapter failed');
+    } else {
+      bodyWrap.scrollLeft = target;
+    }
     await waitForLayout();
-    return Math.abs(bodyWrap.scrollLeft - target) <= 2;
+    if (range !== scrollRange()) continue;
+    // Distinguish both edges even when the entire scroll range is just 1px.
+    const tolerance = Math.min(2, range / 3);
+    const reached = rtl
+      ? config.isAtLogicalEdge(bodyWrap, edge) === true
+      : Number.isFinite(bodyWrap.scrollLeft) && Math.abs(bodyWrap.scrollLeft - target) <= tolerance;
+    if (reached) return { reached: true, status: 'verified', reason: 'scroll range and edge position are stable' };
   }
-  if (typeof config.reachLogicalEdge !== 'function'
-    || typeof config.isAtLogicalEdge !== 'function') return false;
-  await config.reachLogicalEdge(bodyWrap, edge);
-  await waitForLayout();
-  return config.isAtLogicalEdge(bodyWrap, edge) === true;
+  return inconclusive('scroll range or edge position did not stabilize within two attempts');
 };
 
 return await (async () => {
@@ -137,7 +156,10 @@ return await (async () => {
     const name = element.getAttribute('data-table-name') || `table-${tableIndex}`;
     const config = tableConfigByName[name] || {};
     const actionGroupSelector = config.actionGroupSelector;
-    const bodyWrap = element.querySelector('.el-table__body-wrapper .el-scrollbar__wrap, .el-table__body-wrapper');
+    // Prefer the nested viewport. A selector list can return an outer wrapper
+    // with no horizontal scroll range.
+    const bodyWrap = element.querySelector('.el-table__body-wrapper .el-scrollbar__wrap')
+      || element.querySelector('.el-table__body-wrapper');
     const direction = getComputedStyle(element).direction;
     const head = element.querySelector('.el-table__header-wrapper thead tr');
     const headerCells = [...element.querySelectorAll('.el-table__header-wrapper th')]
@@ -210,7 +232,8 @@ return await (async () => {
       const logicalEdge = physicalSide === 'left'
         ? (direction === 'rtl' ? 'end' : 'start')
         : (direction === 'rtl' ? 'start' : 'end');
-      const reachedLogicalEdge = await reachLogicalEdge(bodyWrap, logicalEdge, direction, config);
+      const scrollEvidence = await reachLogicalEdge(bodyWrap, logicalEdge, direction, config);
+      const reachedLogicalEdge = scrollEvidence.reached === true;
       const fixedRects = fixedCellsBySide[physicalSide].map(elementRect).filter(Boolean);
       if (!fixedRects.length) continue;
       const fixedEdge = physicalSide === 'left'
@@ -233,6 +256,7 @@ return await (async () => {
         physicalSide,
         logicalEdge,
         reachedLogicalEdge,
+        scrollEvidence,
         scrollModel: config.scrollModel || (direction === 'ltr' ? 'ltr' : null),
         fixedEdge,
         contentEdge: edgeValues.length
@@ -260,7 +284,9 @@ return await (async () => {
 })()
 ```
 
-每个物理固定侧都会单独滚到对应逻辑边界，再等待两帧并采集该侧的固定边缘与渲染内容边缘；双侧固定列会在两个滚动位置各采一次。LTR 由片段执行起点/终点滚动，RTL 与自定义滚动模型必须在配置中实现 `reachLogicalEdge(container, edge)` 和 `isAtLogicalEdge(container, edge)`，并填写已实测的 `scrollModel`，不得默认边界已到达。虚拟滚动还需在每个垂直窗口执行量测，按稳定行 ID 合并去重后再生成完整 `rows`，以匹配独立 manifest 中的行索引。`headerRect/bodyRect/actionGroup.rect` 使用 CSS 像素坐标。自动片段不能证明 tooltip 可达性。`window.__tableHeaderInteractionEvidence` 只能由单独的真实 hover/focus/touch 与 Escape 交互验收写入；未经实测不得填真。操作列识别、data-row-index 和 Element Plus 选择器均须对当前组件版本核实。
+每个物理固定侧单独定位到对应逻辑边界，等待两帧后复核正滚动范围和实际位置，再采集该侧固定边缘与渲染内容边缘。每侧最多定位两次，第一次等待期间范围变化时用新范围重试。LTR 的位置容差为 `Math.min(2, range / 3)` CSS 像素，避免短距离滚动的两侧容差重叠。RTL 与自定义滚动模型必须在配置中实现 `reachLogicalEdge(container, edge)` 和 `isAtLogicalEdge(container, edge)`，并填写已实测的 `scrollModel`。两种方向下，范围为零、缺失、持续变化或无法确认位置时，`fixedChecks[].scrollEvidence.status` 为 `inconclusive`，`reachedLogicalEdge` 为 `false`，断言器拒绝 `PASS`。
+
+虚拟滚动还需在每个垂直窗口执行量测，按稳定行 ID 合并去重后再生成完整 `rows`，以匹配独立 manifest 中的行索引。`headerRect/bodyRect/actionGroup.rect` 使用 CSS 像素坐标。自动片段不能证明 tooltip 可达性。`window.__tableHeaderInteractionEvidence` 只能由单独的真实 hover/focus/touch 与 Escape 交互验收写入，未经实测不得填真。操作列识别、data-row-index 和 Element Plus 选择器均须对当前组件版本核实。
 
 控件换行量测（输出 `assert-no-wrap.cjs` 的 schema v3）：
 

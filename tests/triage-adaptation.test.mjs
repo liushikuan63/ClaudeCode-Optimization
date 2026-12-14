@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -31,6 +32,12 @@ test('Qoder candidate triage scenarios reach their Claude procedures', () => {
   for (const [prompt, skill] of cases) {
     assert.match(route(prompt), new RegExp(`${skill}/SKILL\\.md`), prompt);
   }
+
+  const checklist = read('payload/skills/browser-e2e/references/table-layout-checklist.md');
+  assert.match(checklist, /element\.querySelector\('\.el-table__body-wrapper \.el-scrollbar__wrap'\)\s*\|\|\s*element\.querySelector\('\.el-table__body-wrapper'\)/);
+  assert.match(checklist, /range <= 0/);
+  assert.match(checklist, /range !== scrollRange\(\)/);
+  assert.match(checklist, /Math\.min\(2, range \/ 3\)/);
 });
 
 test('adapted skill content carries the source methods and their capability boundaries', () => {
@@ -88,17 +95,21 @@ test('cross-host methods pin every Qoder source blob and disclose public archive
   for (const sourceSkill of sourceSkills) assert.ok(map.includes(`skills/${sourceSkill}/`), sourceSkill);
   const mappingTable = map.split('## 分诊覆盖映射\n')[1];
   assert.equal(mappingTable.split('\n').filter(line => /^\| `skills\//.test(line)).length, 8);
-  assert.ok(map.includes('source version and commit: v0.4.4 / 1039ae379c2bbd5cab2c105a224d7868d2ecc81d'));
-  assert.match(map, /^source commit: https:\/\/github\.com\/.+\/Qoder-Optimization\/tree\/1039ae379c2bbd5cab2c105a224d7868d2ecc81d$/m);
-  assert.ok(map.includes('locally built core artifact SHA-256: 0de58f6cc0c0d5e94668ad1e7bd61a33fd2603300d65c52f620b37333124452a'));
-  assert.ok(map.includes('locally built core artifact bytes: 7232686'));
+  assert.ok(map.includes('source version and commit: v0.4.4 / f7c15213249753077a5277c25f992855f1596727'));
+  assert.match(map, /^source commit: https:\/\/github\.com\/liushikuan63\/Qoder-Optimization\/tree\/f7c15213249753077a5277c25f992855f1596727$/m);
+  assert.ok(map.includes('locally built core artifact SHA-256: 323112511a105d95d0ff3d552f63bd000ec35a29b4fbdfd6331f72aa6e39fa09'));
+  assert.ok(map.includes('locally built core artifact bytes: 7247385'));
+  assert.ok(map.includes('public download URL: https://github.com/liushikuan63/Qoder-Optimization/releases/download/v0.4.4/Qoder-Optimization-0.4.4.zip'));
+  assert.ok(map.includes('public release page: https://github.com/liushikuan63/Qoder-Optimization/releases/tag/v0.4.4'));
   assert.ok(map.includes('public asset readback verification: PENDING'));
   assert.ok(map.includes('LICENSE SHA-256: b22c4b160b3009d41a626c558dcee2e824bddc255752eb33df63c58c591c8149'));
   const hashTable = map.split('### Qoder source SHA-256\n')[1].split('\n## 分诊覆盖映射')[0];
   const hashRows = hashTable.split('\n').filter(line => /^\| `/.test(line));
   assert.equal(hashRows.length, 30);
-  assert.ok(hashRows.every(line => /^\| `[^`]+` \| `[a-f0-9]{64}` \| (yes|source only) \|$/.test(line)));
+  assert.ok(hashRows.every(line => /^\| `[^`]+` \| `[a-f0-9]{64}` \| (?:`[a-f0-9]{64}`|source only) \|$/.test(line)));
   assert.equal(hashRows.filter(line => line.endsWith('| source only |')).length, 4);
-  assert.equal(hashRows.filter(line => line.endsWith('| yes |')).length, 26);
-  assert.ok(hashRows.some(line => line.includes('`scripts/continuity.cjs`') && line.includes('`e6a7385b0adff551ef4f0b37d40a3f7022a487548806d111dc46fdb04d4ed70c`')));
+  assert.equal(hashRows.filter(line => /\| `[a-f0-9]{64}` \|$/.test(line)).length, 26);
+  // Bind every path to both digests, including the three PowerShell files whose ZIP bytes differ.
+  const pinnedRows = createHash('sha256').update(hashRows.join('\n')).digest('hex');
+  assert.equal(pinnedRows, '5ecd52aa3b8a2eb3ee50c842eff452bed36f6530c91f333b904809c952fc2334');
 });

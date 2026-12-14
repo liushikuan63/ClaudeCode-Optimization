@@ -86,6 +86,66 @@ test('project autoMemoryDirectory settings protect custom Write and Edit targets
   }, { homeDirectory: path.join(base, 'unused-home'), env: {} }), null);
 });
 
+function inspectDuringSettingsChange(t, change) {
+  const base = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'claude-settings-stability-'));
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  const project = path.join(base, 'project');
+  const config = path.join(project, '.claude');
+  const settings = path.join(config, 'settings.json');
+  fs.mkdirSync(config, { recursive: true });
+  fs.writeFileSync(settings, JSON.stringify({ autoMemoryDirectory: path.join(base, 'notes') }));
+  // Ensure even coarse filesystem timestamps detect a newly created sibling.
+  fs.utimesSync(project, 946684800, 946684800);
+
+  const open = fs.openSync;
+  const close = fs.closeSync;
+  let settingsFd;
+  let changed = false;
+  t.mock.method(fs, 'openSync', (file, ...args) => {
+    const fd = open(file, ...args);
+    if (file === settings) settingsFd = fd;
+    return fd;
+  });
+  t.mock.method(fs, 'closeSync', fd => {
+    close(fd);
+    if (!changed && fd === settingsFd) {
+      changed = true;
+      change({ base, project, config, settings });
+    }
+  });
+  const result = inspectMemoryWrite({ ...preTool({ file_path: path.join(base, 'ordinary.md') }), cwd: project }, {
+    homeDirectory: path.join(base, 'unused-home'), env: {},
+  });
+  assert.equal(changed, true);
+  return result;
+}
+
+test('creating a sibling under a settings ancestor leaves ordinary writes unprompted', t => {
+  const result = inspectDuringSettingsChange(t, ({ project }) => {
+    fs.writeFileSync(path.join(project, 'unrelated.txt'), 'unrelated');
+  });
+  assert.equal(result, null);
+});
+
+test('replacing a settings ancestor while retaining the config and file requires review', t => {
+  const result = inspectDuringSettingsChange(t, ({ base, project, config }) => {
+    const previous = path.join(base, 'previous');
+    fs.renameSync(project, previous);
+    fs.mkdirSync(project);
+    fs.renameSync(path.join(previous, '.claude'), config);
+  });
+  assert.equal(ask(result), 'ask');
+});
+
+test('replacing the settings file with identical bytes requires review', t => {
+  const result = inspectDuringSettingsChange(t, ({ settings }) => {
+    const previous = settings + '.previous';
+    fs.renameSync(settings, previous);
+    fs.copyFileSync(previous, settings);
+  });
+  assert.equal(ask(result), 'ask');
+});
+
 test('unsafe settings ancestors require review without following the linked config root', t => {
   const base = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'claude-settings-chain-'));
   t.after(() => fs.rmSync(base, { recursive: true, force: true }));

@@ -8,6 +8,60 @@ const noWrap = require('../payload/skills/browser-e2e/scripts/assert-no-wrap.cjs
 const columnAlign = require('../payload/skills/browser-e2e/scripts/assert-column-align.cjs');
 const { SCHEMA_VERSION, validateCoverageContract } = require('../payload/skills/browser-e2e/scripts/measurement-contract.cjs');
 
+const checklistPath = path.join(__dirname, '../payload/skills/browser-e2e/references/table-layout-checklist.md');
+
+function collectorScrollHelpers() {
+  const checklist = fs.readFileSync(checklistPath, 'utf8').replaceAll('\r\n', '\n');
+  const selectorStart = checklist.indexOf('    const bodyWrap = ');
+  const selectorEnd = checklist.indexOf('    const direction = getComputedStyle(element).direction;', selectorStart);
+  const helperStart = checklist.indexOf('const waitForLayout = () =>');
+  const helperEnd = checklist.indexOf('\n\nreturn await (async () => {', helperStart);
+  assert.ok(selectorStart >= 0 && selectorEnd > selectorStart, 'collector viewport selector must exist');
+  assert.ok(helperStart >= 0 && helperEnd > helperStart, 'collector scroll helper must exist');
+
+  const selectViewport = new Function('element', `${checklist.slice(selectorStart, selectorEnd)}\nreturn bodyWrap;`);
+  const makeReachLogicalEdge = new Function('requestAnimationFrame',
+    `${checklist.slice(helperStart, helperEnd)}\nreturn reachLogicalEdge;`);
+  return { selectViewport, makeReachLogicalEdge };
+}
+
+function scrollingElement(ranges) {
+  let layoutIndex = 0;
+  let frame = 0;
+  let scrollLeft = 0;
+  return {
+    get clientWidth() { return 100; },
+    get scrollWidth() { return 100 + ranges[Math.min(layoutIndex, ranges.length - 1)]; },
+    get scrollLeft() { return scrollLeft; },
+    set scrollLeft(value) {
+      const range = ranges[Math.min(layoutIndex, ranges.length - 1)];
+      scrollLeft = Math.max(0, Math.min(value, range));
+    },
+    requestAnimationFrame(callback) {
+      setImmediate(() => {
+        frame += 1;
+        if (frame % 2 === 0) layoutIndex += 1;
+        callback();
+      });
+    }
+  };
+}
+
+function fixedColumnMeasurement(scrollEvidence) {
+  const measurement = columnAlign.fixturePass();
+  Object.assign(measurement.tables[0], {
+    hasFixedColumns: true,
+    fixedColumnDetected: true,
+    fixedSidesExpected: { left: false, right: true },
+    fixedSidesDetected: { left: false, right: true },
+    fixedChecks: [{ physicalSide: 'right', logicalEdge: 'end', reachedLogicalEdge: scrollEvidence.reached,
+      scrollEvidence,
+      scrollModel: 'ltr', fixedEdge: 1200, contentEdge: 1199,
+      geometryBasis: 'rendered-content', rowsMeasured: 3 }]
+  });
+  return measurement;
+}
+
 function completeCoverage() {
   return noWrap.fixtureCoverage();
 }
@@ -170,4 +224,139 @@ test('documented table examples use a stable page key that can match the manifes
     assert.doesNotMatch(source, /page:\s*location\.href/);
   }
   assert.match(checklist, /"page": "\/records"/);
+});
+
+test('collector selects the moving inner viewport when the outer wrapper is stationary', async () => {
+  const { selectViewport, makeReachLogicalEdge } = collectorScrollHelpers();
+  const outer = scrollingElement([0]);
+  const inner = scrollingElement([400, 400, 400]);
+  const table = {
+    querySelector(selector) {
+      if (selector === '.el-table__body-wrapper .el-scrollbar__wrap') return inner;
+      if (selector === '.el-table__body-wrapper') return outer;
+      return null;
+    }
+  };
+  const viewport = selectViewport(table);
+  const evidence = await makeReachLogicalEdge(viewport.requestAnimationFrame.bind(viewport))(
+    viewport, 'end', 'ltr', {}
+  );
+  const result = columnAlign.assertTables(fixedColumnMeasurement(evidence), {
+    coverage: columnAlign.fixtureCoverage()
+  });
+
+  assert.equal(viewport, inner);
+  assert.deepEqual(evidence, {
+    reached: true, status: 'verified', reason: 'scroll range and edge position are stable'
+  });
+  assert.equal(result.status, 'PASS');
+  assert.equal(inner.scrollLeft, 400);
+  assert.equal(outer.scrollLeft, 0);
+});
+
+test('collector cannot pass a fixed-edge check when the only viewport has no scroll range', async () => {
+  const { selectViewport, makeReachLogicalEdge } = collectorScrollHelpers();
+  const outer = scrollingElement([0]);
+  const table = {
+    querySelector(selector) {
+      if (selector === '.el-table__body-wrapper .el-scrollbar__wrap') return null;
+      if (selector === '.el-table__body-wrapper') return outer;
+      return null;
+    }
+  };
+  const viewport = selectViewport(table);
+  const evidence = await makeReachLogicalEdge(viewport.requestAnimationFrame.bind(viewport))(
+    viewport, 'end', 'ltr', {}
+  );
+  const result = columnAlign.assertTables(fixedColumnMeasurement(evidence), {
+    coverage: columnAlign.fixtureCoverage()
+  });
+
+  assert.deepEqual(evidence, {
+    reached: false, status: 'inconclusive', reason: 'scroll range is missing, zero, or invalid'
+  });
+  assert.equal(result.status, 'FAIL');
+  assert.match(result.failures.join('\n'), /必须实测到对应逻辑边界/);
+});
+
+test('collector repositions against the expanded range after layout growth', async () => {
+  const { makeReachLogicalEdge } = collectorScrollHelpers();
+  const viewport = scrollingElement([200, 500, 500]);
+  const evidence = await makeReachLogicalEdge(viewport.requestAnimationFrame.bind(viewport))(
+    viewport, 'end', 'ltr', {}
+  );
+  const result = columnAlign.assertTables(fixedColumnMeasurement(evidence), {
+    coverage: columnAlign.fixtureCoverage()
+  });
+
+  assert.equal(evidence.status, 'verified');
+  assert.equal(result.status, 'PASS');
+  assert.equal(viewport.scrollLeft, 500);
+});
+
+test('RTL adapter confirmation also requires a positive and stable range', async () => {
+  const { makeReachLogicalEdge } = collectorScrollHelpers();
+  const positions = [];
+  const config = {
+    reachLogicalEdge(viewport) {
+      viewport.scrollLeft = viewport.scrollWidth - viewport.clientWidth;
+      positions.push(viewport.scrollLeft);
+    },
+    isAtLogicalEdge(viewport) {
+      return viewport.scrollLeft === viewport.scrollWidth - viewport.clientWidth;
+    },
+  };
+  const outer = scrollingElement([0]);
+  const missing = await makeReachLogicalEdge(outer.requestAnimationFrame)(outer, 'end', 'rtl', config);
+  assert.equal(missing.status, 'inconclusive');
+  assert.equal(missing.reached, false);
+  const inner = scrollingElement([200, 500, 500]);
+  const settled = await makeReachLogicalEdge(inner.requestAnimationFrame)(inner, 'end', 'rtl', config);
+  assert.equal(settled.reached, true);
+  assert.deepEqual(positions, [200, 500]);
+});
+
+test('an explicit RTL adapter failure takes precedence over a stale edge confirmation', async () => {
+  const { makeReachLogicalEdge } = collectorScrollHelpers();
+  const viewport = scrollingElement([200]);
+  const reach = makeReachLogicalEdge(viewport.requestAnimationFrame);
+  let confirmations = 0;
+  const config = {
+    async reachLogicalEdge() { return false; },
+    isAtLogicalEdge() { confirmations += 1; return true; }
+  };
+  const evidence = await reach(viewport, 'end', 'rtl', config);
+  assert.equal(evidence.status, 'inconclusive');
+  assert.equal(evidence.reached, false);
+  assert.equal(confirmations, 0);
+  assert.equal((await reach(viewport, 'end', 'unknown', {})).status, 'inconclusive');
+});
+
+test('collector reports an unstable range as inconclusive within a bounded retry count', async () => {
+  const { makeReachLogicalEdge } = collectorScrollHelpers();
+  const viewport = scrollingElement([100, 200, 300]);
+  let frameCount = 0;
+  const requestAnimationFrame = callback => {
+    frameCount += 1;
+    viewport.requestAnimationFrame(callback);
+  };
+  const evidence = await makeReachLogicalEdge(requestAnimationFrame)(viewport, 'end', 'ltr', {});
+  const result = columnAlign.assertTables(fixedColumnMeasurement(evidence), {
+    coverage: columnAlign.fixtureCoverage()
+  });
+
+  assert.deepEqual(evidence, {
+    reached: false, status: 'inconclusive', reason: 'scroll range or edge position did not stabilize within two attempts'
+  });
+  assert.equal(result.status, 'FAIL');
+  assert.equal(frameCount, 4);
+});
+
+test('a stationary one-pixel range cannot satisfy the opposite LTR edge', async () => {
+  const { makeReachLogicalEdge } = collectorScrollHelpers();
+  const viewport = scrollingElement([1]);
+  Object.defineProperty(viewport, 'scrollLeft', { get: () => 0, set() {} });
+  const evidence = await makeReachLogicalEdge(viewport.requestAnimationFrame)(viewport, 'end', 'ltr', {});
+  assert.equal(evidence.status, 'inconclusive');
+  assert.equal(evidence.reached, false);
 });

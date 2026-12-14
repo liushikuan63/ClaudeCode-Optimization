@@ -78,7 +78,7 @@ function expandConfiguredDirectory(value, homeDirectory) {
 }
 
 function fileIdentity(info) {
-  return [info.dev, info.ino, info.size, info.mode, info.mtimeMs, info.ctimeMs].join(':');
+  return [info.dev, info.ino, info.size, info.mode, info.mtimeNs, info.ctimeNs].join(':');
 }
 
 function pathChainSnapshot(filePath) {
@@ -91,10 +91,15 @@ function pathChainSnapshot(filePath) {
   try {
     for (const part of parts) {
       current = resolved.api.join(current, part);
-      const info = fs.lstatSync(current);
+      const info = fs.lstatSync(current, { bigint: true });
       if (info.isSymbolicLink()) return null;
       if (current !== resolved.value && !info.isDirectory()) return null;
-      entries.push({ path: current, identity: fileIdentity(info) });
+      // Sibling writes change directory sizes and timestamps. Track the identity,
+      // ownership and permissions of each ancestor and the full file snapshot.
+      const identity = current === resolved.value
+        ? fileIdentity(info)
+        : [info.dev, info.ino, info.mode, info.uid, info.gid].join(':');
+      entries.push({ path: current, identity });
     }
     return {
       entries,
@@ -116,19 +121,19 @@ function readSettingsFileSnapshot(filePath) {
   if (!chainBefore) return null;
   let fd;
   try {
-    const before = fs.lstatSync(filePath);
+    const before = fs.lstatSync(filePath, { bigint: true });
     if (!before.isFile() || before.size > MAX_CONFIG_BYTES) return null;
     fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
-    const opened = fs.fstatSync(fd);
+    const opened = fs.fstatSync(fd, { bigint: true });
     if (!opened.isFile() || fileIdentity(opened) !== fileIdentity(before)) return null;
-    const bytes = Buffer.alloc(opened.size);
+    const bytes = Buffer.alloc(Number(opened.size));
     let offset = 0;
     while (offset < bytes.length) {
       const count = fs.readSync(fd, bytes, offset, bytes.length - offset, offset);
       if (!count) return null;
       offset += count;
     }
-    const after = fs.fstatSync(fd);
+    const after = fs.fstatSync(fd, { bigint: true });
     const chainAfter = pathChainSnapshot(filePath);
     if (fileIdentity(after) !== fileIdentity(opened) || !samePathChain(chainBefore, chainAfter)) return null;
     return { bytes, identity: fileIdentity(opened), chain: chainAfter };

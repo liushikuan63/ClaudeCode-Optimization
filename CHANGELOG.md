@@ -5,20 +5,24 @@
 ### English
 
 - Pin the adapted refusal-triage guidance to Qoder-Optimization v0.4.2 at commit `e01e633f481d37d1da8fe5011017ec417172ebf9`, preserve the upstream MIT notice, and distinguish model refusal from platform or service controls, tool permissions, missing context, and connection failures.
-- Adapt eight Qoder triage groups for desktop updates, Actions attempt evidence, WebView2, Electron/ASAR, HID, realtime delivery, SPA/static assets, and schema-v3 table measurement. Each maps to an existing Claude skill with positive and negative router coverage. Qoder source commit `1039ae379c2bbd5cab2c105a224d7868d2ecc81d`, all 30 Git-blob SHA-256 values, the locally built core ZIP SHA-256 `0de58f6cc0c0d5e94668ad1e7bd61a33fd2603300d65c52f620b37333124452a`, 26 ZIP members, and four source-only tests are recorded in the adaptation map. Public core ZIP readback remains pending.
+- Adapt eight Qoder triage groups for desktop updates, Actions attempt evidence, WebView2, Electron/ASAR, HID, realtime delivery, SPA/static assets, and schema-v3 table measurement. Each maps to an existing Claude skill with positive and negative router coverage. Qoder source commit `f7c15213249753077a5277c25f992855f1596727`, all 30 Git-blob SHA-256 values, the locally built core ZIP SHA-256 `323112511a105d95d0ff3d552f63bd000ec35a29b4fbdfd6331f72aa6e39fa09`, 26 ZIP members, and four source-only tests are recorded in the adaptation map. Public core ZIP readback remains pending.
 - Add a bounded read-only ASAR helper and isolated self-test, plus schema-v3 table assertions that require an independent coverage manifest and report missing coverage as `INCONCLUSIVE`.
+- Measure fixed-column edges on a verifiably scrollable viewport, refresh the range after layout settles, and emit `inconclusive` evidence for missing or unstable ranges so the validator cannot pass them. Execute the documented collector helpers against nested, zero-range, growing, and unstable scroll fixtures.
 - Extend memory guidance for current-source trust, archive batch isolation, SQLite transaction boundaries, logical quarantine, `historical-promoted-unverified`, and verified cross-device recovery. Claude package behavior remains scoped to its registered hooks and skills.
 - Recheck settings-file bytes and path identity before using `autoMemoryDirectory`; malformed, unsafe, or changing settings remain uncertain and require review on relevant writes and recalled results.
+- Verify each ancestor directory by identity, ownership and permissions so unrelated sibling writes can proceed while settings or ancestor replacements still trigger review.
 - Keep assistant-authored notes and summaries unverified, and do not treat caller-reported hashes as proof of current source content.
 - Register `PreToolUse` with `onFailure: block` so hook failures block matched tool calls on Claude Code 2.1.295 or newer. Document the actual event and automatic-memory coverage boundaries.
 
 ### 简体中文
 
 - 将适配的误拒分诊规则固定到 Qoder-Optimization v0.4.2 源码提交 `e01e633f481d37d1da8fe5011017ec417172ebf9`，保留上游 MIT 声明，并区分模型拒答、平台或服务控制、工具权限、上下文缺失与连接故障。
-- 适配 Qoder 八类分诊方法，覆盖桌面更新、Actions attempt 证据、WebView2、Electron/ASAR、HID、实时消息、SPA/静态资源和 schema v3 表格量测。每类映射到 Claude 既有技能并提供路由正负例。Qoder v0.4.4 来源固定到提交 `1039ae379c2bbd5cab2c105a224d7868d2ecc81d`，30 个源码文件 SHA-256、核心 ZIP 的 26 个成员与 4 个 source-only 测试文件记录于适配映射。本地核心 ZIP SHA-256 为 `0de58f6cc0c0d5e94668ad1e7bd61a33fd2603300d65c52f620b37333124452a`，公开资产下载回读仍待验证。
+- 适配 Qoder 八类分诊方法，覆盖桌面更新、Actions attempt 证据、WebView2、Electron/ASAR、HID、实时消息、SPA/静态资源和 schema v3 表格量测。每类映射到 Claude 既有技能并提供路由正负例。Qoder v0.4.4 来源固定到提交 `f7c15213249753077a5277c25f992855f1596727`，30 个源码文件 SHA-256、核心 ZIP 的 26 个成员与 4 个 source-only 测试文件记录于适配映射。本地核心 ZIP SHA-256 为 `323112511a105d95d0ff3d552f63bd000ec35a29b4fbdfd6331f72aa6e39fa09`，公开资产下载回读仍待验证。
 - 增加有界只读取证 ASAR 工具及隔离自测，并提供要求独立 coverage manifest 的 schema v3 表格断言。覆盖缺失时返回 `INCONCLUSIVE`。
+- 固定列边界只在已验证的可滚动视口上量测，布局稳定后重新读取范围；缺失或持续变化的范围输出 `inconclusive` 且不能通过，并用嵌套、零范围、增长和不稳定夹具执行真实采集逻辑。
 - 补充当前来源可信度、归档批次隔离、SQLite 事务边界、逻辑隔离、`historical-promoted-unverified` 和跨设备恢复校验方法。Claude 包行为仍限定在自身已注册 hook 与技能范围内。
 - 使用 `autoMemoryDirectory` 前复验设置文件字节和路径身份。设置损坏、路径不安全或两次读取不一致时保留不确定状态，对相关写入和召回结果要求复核。
+- 逐级核对祖先目录身份、所有权和权限，允许其他任务并发创建无关文件。替换祖先目录或设置文件时仍要求复核。
 - 助手生成的笔记和摘要保持未验证状态，调用方报告的哈希不作为当前来源内容的证明。
 - 为 `PreToolUse` 注册 `onFailure: block`，在 Claude Code 2.1.295 及更新版本上使匹配工具调用在 hook 故障时阻断，并记录真实事件与自动记忆覆盖边界。
 

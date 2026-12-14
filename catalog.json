@@ -39,22 +39,22 @@
       "path": "CHANGELOG.md",
       "category": "metadata",
       "install": "repository-only",
-      "bytes": 6622,
-      "sha256": "384cc1706039e1e82f5f8f79f50642156552cec347ead5845f930b2856d5e51d"
+      "bytes": 7512,
+      "sha256": "1e346eed779871e5cec6b51c0016ab4d3a8cd59d8e546ee12b46841d31bcbd2d"
     },
     {
       "path": "INDEX.md",
       "category": "documentation",
       "install": "repository-only",
-      "bytes": 2557,
-      "sha256": "b4a29d95ae90971cca5fa879d1459416ad5d63dffa083edbee90358bbb1d60ff"
+      "bytes": 2569,
+      "sha256": "a0b31b6adbaf942a543eab40aa50b030b33db700869c1066783d9e0f5eb2a505"
     },
     {
       "path": "README.md",
       "category": "documentation",
       "install": "repository-only",
       "bytes": 49890,
-      "sha256": "31941e7a381915077f418ca3e049143e7837db0e2009fd0cf73a312a2527276a"
+      "sha256": "decd806dba462c42e9f63ea9da25b847353b2443efb04e5a09c5f433b9b3d127"
     },
     {
       "path": "notices/LICENSE-pstack.txt",
@@ -123,15 +123,15 @@
       "path": "payload/hooks/memory-safety.mjs",
       "category": "hook",
       "install": "default",
-      "bytes": 30967,
-      "sha256": "30c3dce81499c24b3fa08b624354cd229ac334ee47114beba2a650cfe364cb44"
+      "bytes": 31342,
+      "sha256": "b8f05f51206655d4db7f4d32f48d6e58241c85b81e5519c376e5df02c0f7ba98"
     },
     {
       "path": "payload/hooks/memory-safety.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 33724,
-      "sha256": "32097d318ce2dceae6501b1d903d22690ee1781915dd3fa96d3ee533e1f41738"
+      "bytes": 36022,
+      "sha256": "d5bca205f52eea6aa60fb143b3f706187544403b19349fb190fdaacc2719ce2f"
     },
     {
       "path": "payload/skills/api-contracts/SKILL.md",
@@ -165,15 +165,15 @@
       "path": "payload/skills/benign-request-triage/references/qoder-043-adaptation-map.md",
       "category": "reference",
       "install": "default",
-      "bytes": 9954,
-      "sha256": "bd4604bc4976ceda772e0284257a3b31193e3d706aa882303f3f8066ad2d1d70"
+      "bytes": 11868,
+      "sha256": "0fa7b3f26164eb85d1771ea02146f2d3571148d35f812eb7519e29a2bc458b22"
     },
     {
       "path": "payload/skills/benign-request-triage/references/research-notes.md",
       "category": "reference",
       "install": "default",
       "bytes": 5848,
-      "sha256": "430868acbcb2a79b9c6b150be9ba016ed2e8fc051548e8145b13b6d6a3ca758b"
+      "sha256": "dcdc40606e68201e987f38e5bc8f5b17aaa6f8ce88dd76821e73336096cd84cc"
     },
     {
       "path": "payload/skills/browser-e2e/SKILL.md",
@@ -207,29 +207,29 @@
       "path": "payload/skills/browser-e2e/references/table-layout-checklist.md",
       "category": "reference",
       "install": "default",
-      "bytes": 26387,
-      "sha256": "a81be4f5ac6a6c961d543a06c5df6bd57a2a21b7315c8b67a0a3323815825e1f"
+      "bytes": 28172,
+      "sha256": "750f20bd6a63a6485191815c202ac130a2d47f3fdd7d6145c8adcc4194cf718d"
     },
     {
       "path": "payload/skills/browser-e2e/scripts/assert-column-align.cjs",
       "category": "skill",
       "install": "default",
-      "bytes": 38255,
-      "sha256": "33ca5822f38f95840378e5325098141dd1ed4f0950a5cafee15339d2ec559d62"
+      "bytes": 38254,
+      "sha256": "e6f71fd8c4a11ac08cce21715d1cd84c3e503a8463ce67a4d0d3d942f42c7803"
     },
     {
       "path": "payload/skills/browser-e2e/scripts/assert-no-wrap.cjs",
       "category": "skill",
       "install": "default",
-      "bytes": 17845,
-      "sha256": "dde73c74780100f9df47e44c81f12ade3b073cf549972b95dc4b1b9f3f80a391"
+      "bytes": 17844,
+      "sha256": "4dafa82135595dbe24206455c4c88f2e7653a24048afe7f09c5575a9e7e4fafa"
     },
     {
       "path": "payload/skills/browser-e2e/scripts/measurement-contract.cjs",
       "category": "skill",
       "install": "default",
-      "bytes": 6681,
-      "sha256": "dee736aed27e2907de7b3b34805f8c33d504901c1d64f4f59f3e5e9df05a7e6d"
+      "bytes": 10206,
+      "sha256": "ee8b7c9f87720148aebea76eaac67028a6f6743e7aee07080fd731e522f7e2ad"
     },
     {
       "path": "payload/skills/capability-maintenance/SKILL.md",
@@ -264,7 +264,7 @@
       "category": "reference",
       "install": "default",
       "bytes": 3718,
-      "sha256": "3fc43b3de9eda68603c2c04056bf2406c903dc2250192dc890ddea6a05db33e4"
+      "sha256": "fb74b6c4af0b2d92555e954ccbfdb3157779473e78e5b96994e88ba38b2d9472"
     },
     {
       "path": "payload/skills/development-delivery/references/upgrade-and-release-evidence.md",
@@ -445,15 +445,15 @@
       "path": "tests/triage-adaptation.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 5595,
-      "sha256": "8cf5557de6d0e0c9ad1466dead4eb8f9cff72e79b6882b3806407600e69b5ab0"
+      "bytes": 6476,
+      "sha256": "b1f8bbbf549702a6f5dcb74a941993bd4fc27e67173ba16042d3918a8770e0cc"
     },
     {
       "path": "tests/ui-measurement-contract.test.cjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 8808,
-      "sha256": "ce63bb1a0d97cf23f46de0f43e6014dce57feff2271c1ddd0b653005a5cc96b5"
+      "bytes": 16747,
+      "sha256": "b9e0ba23b4409180b179d92ce704bb976e0941d53d006fae3af037fba804d751"
     }
   ],
   "statusLegend": {
