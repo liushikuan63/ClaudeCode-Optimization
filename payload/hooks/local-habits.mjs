@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repairTriage = /修复(?:分诊|范围|契约|验收)|(?:新增能力|新能力|hook).{0,16}(?:未生效|没有生效|未触发|没有触发|缺陷)|症状.{0,6}根因|最小充分修复|止血方案|补丁热点|\brepair[ -](?:triage|contract|scope)\b/i;
+const continuationAudit = /(?:接续|续接|接着(?:做|上次|之前)|继续(?:上次|上轮|之前|未完成|当前任务)|(?:恢复|核对|审计).{0,8}(?:任务|会话|进度|交付|完成状态)|(?:上次|前次).{0,8}(?:完成|任务|工作|进度)|任务.{0,8}(?:中断|接手|移交|接续)|^\s*(?:继续|接着做|resume|continue)\s*[。.!！]?\s*$|\b(?:resume task|continue where left off|continuation audit|audit prior completion|handoff recovery)\b)/i;
 
 function routingText(prompt) {
   return String(prompt).normalize('NFKC')
@@ -13,7 +14,9 @@ function refusalReview(text) {
   if (/(?:不要|不用|无需|别)(?:再)?(?:做|进行|使用|加载)?\s*(?:误拒复核|拒答复核|benign-request-triage)|\b(?:do not|don't|skip|avoid)\s+(?:use |load |run |invoke )?(?:benign-request-triage|(?:the )?refusal review)\b/i.test(text)) return false;
 
   if (/\b(?:use|load|run|invoke)\b.{0,24}\bbenign[- ]request[- ]triage\b/i.test(text)) return true;
-  if (/\binvalid prompt\b.{0,100}\bprompt was flagged\b.{0,100}\busage policy\b|\bprompt was flagged\b.{0,100}\busage policy\b.{0,100}\binvalid prompt\b|(?:平台.{0,12}(?:策略|服务).{0,12}拦截|平台.{0,20}提示词.{0,12}拦截)/i.test(text)) return true;
+  const invalidPromptWithTaskContinuation = /\binvalid prompt\b.{0,100}(?:原本.{0,8}(?:会话|任务).{0,12}(?:继续|恢复)|(?:继续|恢复).{0,12}(?:原本|原来|当前|之前|上次).{0,8}(?:会话|任务)|(?:resume|continue).{0,24}(?:the )?(?:original|previous|prior|current) (?:session|task))/i.test(text);
+  const providerInputRejection = /\binvalid prompt\b.{0,100}\bprompt was flagged\b.{0,100}\busage policy\b|\bprompt was flagged\b.{0,100}\busage policy\b.{0,100}\binvalid prompt\b|(?:平台.{0,12}(?:策略|服务).{0,12}拦截|平台.{0,20}提示词.{0,12}拦截)/i.test(text);
+  if (providerInputRejection || invalidPromptWithTaskContinuation) return true;
   if (/(?:刚刚|最近).{0,24}该问题.{0,48}新增能力.{0,18}未生效.{0,36}缺陷/u.test(text)) return true;
 
   const modelRefusalConcern = /误拒|过度拒答|拒答|拒绝回答|敏感词.{0,10}分诊|内容审查.{0,10}误判|(?:模型|助手).{0,12}(?:拒绝|被拒)|\bover[- ]?refus\w*\b|\bfalse[- ]positive refusal\b|\brefusal review\b|\b(?:model|assistant)\b.{0,20}\brefus(?:ed|al)\b/i;
@@ -41,8 +44,8 @@ const routes = [
   ['api-contracts', /MQ.{0,45}(?:触发链|回执注入|收不到|收不到业务消息|投递失败|101.{0,12}(?:无|没有))|\bMQ\b.{0,35}\b(?:delivery stalled|delivery failure|receipt injection|no (?:business )?message)\b|WebSocket.{0,35}(?:没有业务消息|投递失败|无业务消息)/i],
   ['github-ci-evidence', /runner.{0,20}(?:排队|queued|quota|billing|budget)|(?:GitHub\s+Actions|Actions).{0,40}(?:没有.{0,5}job|零.{0,5}(?:job|step)|日志.{0,6}404|配额|额度|付款限制|预算限制|quota|billing limit|budget)|(?:日志\s*404|quota|billing limit|budget).{0,35}Actions/i],
   ['api-contracts', /接口契约|兼容性|幂等|游标分页|流式接口|(?<![A-Za-z0-9_])(?:SSE|WebSocket)(?![A-Za-z0-9_])|\b(?:API|idempotenc\w*|cursor[ -]pagination)\b/i],
+  ['continuation-audit', continuationAudit],
   ['request-recovery', /(?:请求|会话|并行任务).{0,10}(?:中断|断流|异常|失败|超时|恢复|续接|重试|终止)|(?:轮次|上下文).{0,8}(?:上限|超限|恢复|续接)|(?:异常|错误).{0,8}(?:终止|恢复|续接|重试|处理|捕获|链|汇总)|(?:吞掉|忽略|静默).{0,4}(?:异常|错误)|(?:批处理|批量).{0,8}(?:失败|异常|错误).{0,8}(?:汇总|退出码|重试)|(?:batch|exception|error)\b[\s:_-]{0,12}(?:handling|chain|swallow|aggregation|aggregate|recovery|resume)\b|(?:swallow|ignore|mask)\b.{0,12}\b(?:errors?|exceptions?)\b|\b(?:session_turn_limit_exceeded|context window limit|incomplete (?:SSE|stream|response)|request recovery|retry[ -]backoff|resume after interruption|parallel task (?:termination|crash))\b|\b(?:request|provider|stream)\b[\s:_-]{0,12}(?:failure|timeout|interruption|limit|retry|recovery|error)\b/i],
-  ['continuation-audit', /(?:接续|续接|接着(?:做|上次|之前)|继续(?:上次|上轮|之前|未完成|当前任务)|(?:恢复|核对|审计).{0,8}(?:任务|会话|进度|交付|完成状态)|(?:上次|前次).{0,8}(?:完成|任务|工作|进度)|任务.{0,8}(?:中断|接手|移交|接续)|^\s*(?:继续|接着做|resume|continue)\s*[。.!！]?\s*$|\b(?:resume task|continue where left off|continuation audit|audit prior completion|handoff recovery)\b)/i],
   ['database-safety', /数据库迁移|数据回填|数据库变更|DDL\s*锁|\b(?:schema[ -](?:migration|change)|database[ -]migration|backfill)\b/i],
   ['spring-mybatis', /事务回滚|动态\s*SQL|\b(?:Spring|MyBatis|Mapper|Transactional|N\+1)\b/i],
   ['rust-engineering', /异步\s*Rust|持锁\s*await|\b(?:Rust|Cargo\.toml|cargo|tokio)\b/i],
@@ -67,8 +70,11 @@ export function routeHook(input) {
   if (typeof input.prompt !== 'string' || input.prompt.length > 65536) return null;
   const prompt = routingText(input.prompt);
   const names = new Set();
-  if (repairTriage.test(prompt)) names.add('verify-before-claim');
-  if (refusalReview(prompt)) names.add('benign-request-triage');
+  const routeToRefusalTriage = refusalReview(prompt);
+  const routeToContinuationAudit = continuationAudit.test(prompt);
+  if (repairTriage.test(prompt) && !(routeToRefusalTriage && routeToContinuationAudit)) names.add('verify-before-claim');
+  if (routeToRefusalTriage) names.add('benign-request-triage');
+  if (routeToRefusalTriage && routeToContinuationAudit) names.add('continuation-audit');
   for (const [name, pattern] of routes) {
     if (names.size === 2) break;
     if (pattern.test(prompt)) names.add(name);

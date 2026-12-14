@@ -39,8 +39,8 @@
       "path": "CHANGELOG.md",
       "category": "metadata",
       "install": "repository-only",
-      "bytes": 6211,
-      "sha256": "7fbcbd5661968ebf7dfdc6b193c20c4c950c6b5f5e26960c163f2a70a2103f71"
+      "bytes": 6622,
+      "sha256": "dc0c5e2b7c9c15eb48bb0d100bb12fe9530a51ae37505868bdefa09edd97f906"
     },
     {
       "path": "INDEX.md",
@@ -53,8 +53,8 @@
       "path": "README.md",
       "category": "documentation",
       "install": "repository-only",
-      "bytes": 49566,
-      "sha256": "0a37ea32c4c86e747282c8bbb039b3bfff2baf8f4c18e973ac112c77052a92ea"
+      "bytes": 49890,
+      "sha256": "0cf9bf3dfe2e6ea9b1473baeec10980a6de4db0c29924fc73d15145bd8e719bd"
     },
     {
       "path": "notices/LICENSE-pstack.txt",
@@ -109,15 +109,15 @@
       "path": "payload/hooks/local-habits.mjs",
       "category": "hook",
       "install": "default",
-      "bytes": 11671,
-      "sha256": "fbe255c2c17720194c3e40bfb15f88c6c760a71a30554da88a2c7e3642f6652b"
+      "bytes": 12391,
+      "sha256": "b4285287dcfd82bd99defc5c06256f9bf1824b28d0b5179a86cfbe3951dbd484"
     },
     {
       "path": "payload/hooks/local-habits.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 19466,
-      "sha256": "2aac02b6af39463e15ed94414b2e705bd135a8f9083adfcaa7d1a21aa03f1e8e"
+      "bytes": 20884,
+      "sha256": "ab7b05a8311452795bf2d73f282a3a2c7ec6a6848839b78fea21631345e35d54"
     },
     {
       "path": "payload/hooks/memory-safety.mjs",
@@ -165,15 +165,15 @@
       "path": "payload/skills/benign-request-triage/references/qoder-043-adaptation-map.md",
       "category": "reference",
       "install": "default",
-      "bytes": 9907,
-      "sha256": "d6e52a3d8246613ef40650c3b3920e76d09b85e0f9126f102bc7b5c5c641f842"
+      "bytes": 9954,
+      "sha256": "2acca8f5602aa3de3d29b41585f74f3aedfc7c54955162d397aa07ec92143d30"
     },
     {
       "path": "payload/skills/benign-request-triage/references/research-notes.md",
       "category": "reference",
       "install": "default",
       "bytes": 5848,
-      "sha256": "c4c8c5159d7b1b9dd98fdae045922be686c19a26748fefa4e3c92bac436888e2"
+      "sha256": "ea63a2aca4982e82f139b0fe3e7e24fc0b2a8299d0a86da486391491f6460d73"
     },
     {
       "path": "payload/skills/browser-e2e/SKILL.md",
@@ -263,8 +263,8 @@
       "path": "payload/skills/development-delivery/references/electron-asar-code-forensics.md",
       "category": "reference",
       "install": "default",
-      "bytes": 3589,
-      "sha256": "ba4ed76f9546ff6b35fa511b70a2c09e68a93312482ff521acf75a2cc0b28d61"
+      "bytes": 3718,
+      "sha256": "a4e70caaab05203486a7b0a7e1cbc7ef872d34d85a8937f18f19cd5a36d067c5"
     },
     {
       "path": "payload/skills/development-delivery/references/upgrade-and-release-evidence.md",
@@ -445,8 +445,8 @@
       "path": "tests/triage-adaptation.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 5276,
-      "sha256": "31f013869eabe51087666c69997761999c2e30b53a80e9eb1284d760b7996efb"
+      "bytes": 5595,
+      "sha256": "abd782301643345f6e8de86bd782d09cd36d0419aad0e0f9754b881523feb4f1"
     },
     {
       "path": "tests/ui-measurement-contract.test.cjs",

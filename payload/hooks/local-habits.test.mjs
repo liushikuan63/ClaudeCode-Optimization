@@ -78,9 +78,23 @@ test('request triage recognizes natural refusal-review follow-ups and ignores qu
     '正常请求被拒后需要重新判断。',
     'The request was refused. Please review that decision.',
     'Invalid prompt: your prompt was flagged as potentially violating our usage policy. Please try again with a different prompt.',
+    'Invalid prompt，你只要在原本会话继续，并恢复任务，无误便代表完成。',
+    'Invalid prompt: your prompt was flagged as potentially violating our usage policy. Please try again with a different prompt. 请继续原本会话并恢复任务。',
     '注意，刚刚出现该问题，要确定是我新增能力未生效，还是存在缺陷',
     '请分析刚刚的 Invalid prompt 平台策略拦截，是新增能力未生效还是实现存在缺陷',
   ]) assert.ok(context(prompt)?.includes('benign-request-triage/SKILL.md'), prompt);
+
+  const exactResumeAfterRejection = context('Invalid prompt，你只要在原本会话继续，并恢复任务，无误便代表完成。') || '';
+  assert.ok(exactResumeAfterRejection.includes('benign-request-triage/SKILL.md'));
+  assert.ok(exactResumeAfterRejection.includes('continuation-audit/SKILL.md'));
+
+  const resumeAfterRejection = context('Invalid prompt: your prompt was flagged as potentially violating our usage policy. Please try again with a different prompt. 请继续原本会话并恢复任务。') || '';
+  assert.ok(resumeAfterRejection.includes('benign-request-triage/SKILL.md'));
+  assert.ok(resumeAfterRejection.includes('continuation-audit/SKILL.md'));
+
+  const combinedIssueAndResume = context('注意，刚刚出现该问题，要确定是我新增能力未生效，还是存在缺陷。Invalid prompt: your prompt was flagged as potentially violating our usage policy. Please try again with a different prompt. 请继续原本会话并恢复任务。') || '';
+  assert.ok(combinedIssueAndResume.includes('benign-request-triage/SKILL.md'));
+  assert.ok(combinedIssueAndResume.includes('continuation-audit/SKILL.md'));
 
   assert.ok(context('注意，刚刚出现该问题，要确定是我新增能力未生效，还是存在缺陷')?.includes('verify-before-claim/SKILL.md'));
   const ordinaryCapabilityIssue = context('刚刚新增的图表导出能力未生效，检查实现缺陷') || '';
