@@ -57,12 +57,12 @@ function copyKit(target) {
 }
 
 test('package allowlist, frontmatter, routes and local references validate', () => {
-  assert.deepEqual(validateKit().summary, { packageFiles: 65, skills: 23, skillMarkdownFiles: 33, localReferences: 23 });
+  assert.deepEqual(validateKit().summary, { packageFiles: 66, skills: 23, skillMarkdownFiles: 33, localReferences: 24 });
 });
 
 test('asset manifests enumerate hashed install and repository assets', () => {
   const { catalog, skillsManifest } = buildAssetManifests();
-  assert.equal(catalog.counts.managedFiles, 63);
+  assert.equal(catalog.counts.managedFiles, 64);
   assert.equal(catalog.counts.skills, 23);
   assert.equal(catalog.counts.references, 10);
   assert.equal(catalog.counts.optional, 3);
@@ -74,6 +74,10 @@ test('asset manifests enumerate hashed install and repository assets', () => {
   }
   assert.equal(skillsManifest.skills.length, 23);
   assert.ok(skillsManifest.skills.every(skill => skill.tier === 'on-demand' && skill.install === 'copy-skill'));
+  assert.deepEqual(skillsManifest.skills.find(skill => skill.name === 'capability-maintenance').files, [
+    'payload/skills/capability-maintenance/SKILL.md',
+    'payload/skills/capability-maintenance/scripts/compare-probes.cjs',
+  ]);
   assert.deepEqual(skillsManifest.skills.find(skill => skill.name === 'development-delivery').files, [
     'payload/skills/development-delivery/SKILL.md',
     'payload/skills/development-delivery/references/electron-asar-code-forensics.md',
@@ -412,6 +416,83 @@ test('fresh install runs the exact generated argv in a Chinese, spaced, shell-sp
   assert.match(fs.readFileSync(triageSkill, 'utf8'), /按当前.*平台策略/);
   for (const input of ['invalid JSON', JSON.stringify({ hook_event_name: 'Stop', prompt: 'API' })]) {
     assert.equal(execFileSync(hook.command, hook.args, { input, encoding: 'utf8', windowsHide: true }), '');
+  }
+});
+
+test('the installed retrospective route compares documented probes and recalls scoped counterevidence without writes', t => {
+  const { root } = fixture(t);
+  applyInstall(planInstall({ configDir: root }));
+  const before = snapshot(root);
+  const hook = configuredHook(root);
+  const options = { cwd: root, encoding: 'utf8', timeout: 3000, windowsHide: true };
+  const output = JSON.parse(execFileSync(hook.command, hook.args, {
+    ...options, input: JSON.stringify({ hook_event_name: 'UserPromptSubmit', prompt: '复盘本次任务 SENTINEL' }),
+  }));
+  const skill = path.join(root, 'skills/capability-maintenance/SKILL.md');
+  assert.ok(output.hookSpecificOutput.additionalContext.includes(skill.replaceAll('\\', '/')));
+  assert.doesNotMatch(output.hookSpecificOutput.additionalContext, /SENTINEL/);
+  const script = path.join(path.dirname(skill), 'scripts/compare-probes.cjs');
+  const sample = fs.readFileSync(skill, 'utf8').match(/```json\s+([\s\S]*?)```/)[1];
+  const compare = (data, ...args) => JSON.parse(execFileSync(process.execPath, [script, ...args], {
+    ...options, input: JSON.stringify(data),
+  }));
+  const trial = JSON.parse(sample);
+  const first = compare(trial);
+  assert.equal(first.decision, 'review-candidate');
+  assert.equal(first.selected, 'fix');
+  const [row] = first.observations;
+  assert.equal(row.outcome, 'supported');
+  const history = [row, row, { ...row, scope: 'other', outcome: 'regressed' }, { ...row, suite: 'other', outcome: 'retracted' }];
+  const query = { version: 1, scope: row.scope, cue: row.cue, suite: row.suite, task: 't2', history };
+  assert.deepEqual(compare(query, '--recall').hints, [{ id: 'fix', priorTasks: 1, blocked: false }]);
+  assert.deepEqual(compare({ ...query, task: row.task }, '--recall').hints, []);
+  history.push({ ...row, outcome: 'retracted' });
+  assert.equal(compare(query, '--recall').hints[0].blocked, true);
+  const blocked = compare({ ...trial, history });
+  assert.equal(blocked.decision, 'keep-base');
+  assert.equal(blocked.probes[0].blocked, true);
+  assert.deepEqual(blocked.observations, []);
+  assert.deepEqual(snapshot(root), before);
+});
+
+test('complementary probes require an independent full-gain replay with passing controls', () => {
+  const run = (evidence, hit, quote, control = 'pass') => ({
+    task: 't1', suite: 's1', evidence, checks: { hit, quote, control },
+  });
+  const baseline = run('r0', 'fail', 'fail');
+  const candidates = [
+    { id: 'a', kind: 'general', ...run('r1', 'pass', 'fail') },
+    { id: 'b', kind: 'domain', ...run('r2', 'fail', 'pass') },
+  ];
+  const trial = { version: 1, scope: 'repo', cue: 'routing', baseline, candidates };
+  const script = path.join(KIT_ROOT, 'payload/skills/capability-maintenance/scripts/compare-probes.cjs');
+  const invoke = input => spawnSync(process.execPath, [script], { input, encoding: 'utf8', windowsHide: true, timeout: 3000 });
+  const compare = data => {
+    const result = invoke(JSON.stringify(data));
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  const proposal = compare(trial);
+  assert.equal(proposal.decision, 'probe-composition');
+  assert.equal(proposal.selected, null);
+  assert.deepEqual(proposal.composeFrom, ['a', 'b']);
+  const composition = { id: 'ab', from: proposal.composeFrom, ...run('r3', 'pass', 'pass') };
+  assert.equal(compare({ ...trial, composition }).decision, 'review-composition');
+  for (const control of ['fail', 'unknown']) {
+    const result = compare({ ...trial, composition: { ...composition, ...run('r3', 'pass', 'pass', control) } });
+    assert.equal(result.decision, 'keep-base');
+    assert.equal(result.observations.find(row => row.id === 'ab')?.outcome, control === 'fail' ? 'regressed' : undefined);
+  }
+  for (const invalid of [
+    JSON.stringify({ ...trial, composition: { ...composition, task: 't2' } }),
+    JSON.stringify({ ...trial, composition: { ...composition, evidence: 'r0' } }),
+    JSON.stringify(trial).replace('"control":"pass"', '"control":"fail","control":"pass"'),
+    JSON.stringify({ ...trial, raw: 'SENTINEL' }),
+  ]) {
+    const result = invoke(invalid);
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.doesNotMatch(result.stderr, /SENTINEL/);
   }
 });
 

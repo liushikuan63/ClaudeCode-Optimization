@@ -200,7 +200,8 @@
       "install": "copy-skill",
       "route": "capability-maintenance",
       "files": [
-        "payload/skills/capability-maintenance/SKILL.md"
+        "payload/skills/capability-maintenance/SKILL.md",
+        "payload/skills/capability-maintenance/scripts/compare-probes.cjs"
       ]
     },
     {

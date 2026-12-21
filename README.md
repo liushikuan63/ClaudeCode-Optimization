@@ -59,7 +59,7 @@ node .\scripts\validate.mjs
 npm test
 ```
 
-`npm run validate` checks the 65-file package allowlist, metadata for 23 skills, 23 local references, routing, verifier-tool boundaries, common credential patterns, source-machine paths, and manifest freshness. It does not run the gateway. This scan cannot prove that no secret exists; review all files before sharing.
+`npm run validate` checks the 66-file package allowlist, metadata for 23 skills, 24 local references, routing, verifier-tool boundaries, common credential patterns, source-machine paths, and manifest freshness. It does not run the gateway. This scan cannot prove that no secret exists; review all files before sharing.
 
 #### 2. Preview without writing
 
@@ -168,6 +168,10 @@ This option only copies `extensions/request-recovery/gateway.mjs` and its guide.
 
 The [read-only verifier agent](payload/agents/runtime-truth-verifier.md) can inspect current evidence but cannot authorize fixes, write files, start services, or call paid models for the main agent. Listing a tool does not grant additional permission.
 
+### Task retrospectives (unreleased)
+
+Ask “Run a retrospective on this task” or use `/capability-maintenance`. The [skill and input example](payload/skills/capability-maintenance/SKILL.md) apply the [Harness² method](https://github.com/google-research/harness2/tree/6868817518876de8fd170c6a8354daca273b6191) to a controlled replay. From the skill directory, pipe bounded JSON into `node scripts/compare-probes.cjs`. Compare a baseline and candidate workflows on the same task and checks, then replay any proposed combination. With `--recall`, supply reviewed history for the same scope, cue and suite. A regression or retraction blocks reuse. The helper returns suggestions only. Saving evidence or changing rules requires existing authorization and review.
+
 ### Hook boundaries
 
 [payload/hooks/local-habits.mjs](payload/hooks/local-habits.mjs) derives skill paths from its installation location, matches prompt keywords, and emits at most **2** skill-path hints. It only accepts `UserPromptSubmit`, limits stdin to 1 MiB and prompts to 65,536 UTF-16 code units, and exits silently for unrelated, invalid, or oversized input. It does not echo prompts, persist state, read sessions, approve actions, or act as a security gate.
@@ -263,7 +267,7 @@ node .\scripts\validate.mjs
 npm test
 ```
 
-- `npm run validate` 校验 65 个包文件白名单、23 个技能的元数据、23 条本地引用、路由清单、代理工具边界、常见凭据格式和源机器路径，并检查机器可读清单是否过期。不会运行网关。该扫描不是“绝无秘密”的证明，分享前仍应审查全部文件。
+- `npm run validate` 校验 66 个包文件白名单、23 个技能的元数据、24 条本地引用、路由清单、代理工具边界、常见凭据格式和源机器路径，并检查机器可读清单是否过期。不会运行网关。该扫描不是“绝无秘密”的证明，分享前仍应审查全部文件。
 
 ### 2. 只读预演
 
@@ -371,6 +375,10 @@ node .\scripts\install.mjs --with-recovery --apply
 | 方案、文档与能力维护 | `plan-review`、`docs-workflow`、`capability-maintenance` |
 
 [只读复核代理](payload/agents/runtime-truth-verifier.md) 可以检查当前证据，但不能替主线授权修复、写入、启动服务或付费模型请求；配置中列出的工具并不自动扩大权限。
+
+## 任务复盘与自进化（未发布）
+
+输入“请复盘这次失败并提炼可复用经验”或 `/capability-maintenance`。[技能与输入示例](payload/skills/capability-maintenance/SKILL.md)借鉴 [Harness²](https://github.com/google-research/harness2/tree/6868817518876de8fd170c6a8354daca273b6191)，在同一任务、同一验收集上对照基线和候选流程。进入技能目录，向 `node scripts/compare-probes.cjs` 传入 JSON，候选互补时独立复测组合。加 `--recall` 回查同范围、同信号、同套件的已核实历史，回归或撤回阻止复用。工具仅输出建议，保存证据与调整规则须核实授权并复核。
 
 ## Hook 边界
 

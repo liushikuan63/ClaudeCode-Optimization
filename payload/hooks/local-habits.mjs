@@ -6,8 +6,20 @@ const continuationAudit = /(?:接续|续接|接着(?:做|上次|之前)|继续(?
 
 function routingText(prompt) {
   return String(prompt).normalize('NFKC')
-    .replace(/```[\s\S]*?(?:```|$)|`[^`\n]*`|“[^”\n]*”|‘[^’\n]*’|「[^」\n]*」|"[^"\n]*"|'[^'\n]*'|^\s*>.*$/gmu, ' ')
+    .replace(/```[\s\S]*?(?:```|$)/gu, ' ')
+    .replace(/`[^`\n]*`|“[^”\n]*”|‘[^’\n]*’|「[^」\n]*」|"[^"\n]*"|'[^'\n]*'|^\s*>.*$/gmu, ' ')
     .trim();
+}
+
+function requestsRetrospective(text) {
+  if (/^\/capability-maintenance(?:\s|$)/i.test(text)) return true;
+  const optOut = /(?:不要|不用|无需|禁止|避免|别|跳过|暂停|停止).{0,18}(?:复盘|自进化|提炼|沉淀)|\b(?:do not|don['’]t|no|never|skip|avoid|stop|pause)\b.{0,36}\b(?:retrospective|self[- ](?:evolution|improvement)|learn from)\b/i;
+  const discussion = /(?:解释|翻译|举例|什么是|如何|怎么).{0,16}(?:复盘|自进化|提炼|沉淀)|\b(?:explain|translate|how to|how (?:do|can) I)\b.{0,36}\b(?:retrospective|self[- ](?:evolution|improvement)|learn from)\b/i;
+  if (optOut.test(text) || discussion.test(text)) return false;
+  const taskReview = /复盘(?:一下)?(?:这次|本次|上次|本轮|这轮|最近|刚才|当前)?(?:的)?(?:任务|失败|错误|工作流|操作|修复)|(?:这次|本次|上次|本轮|这轮|当前)任务.{0,8}复盘|(?:提炼|沉淀)(?:这次|本次|本轮|任务|失败|的|可复用){0,4}(?:经验|教训)/u;
+  const improve = /(?:执行|进行|启动|开展|优化|完善|改进|增强|启用|实施|运用).{0,20}自进化|^自进化[。!！]?$/u;
+  const explicitReview = /\b(?:run|do|conduct|perform) (?:a |the )?(?:task )?retrospective\b|\blearn from (?:this|the last|our last) (?:failure|mistake|task|run)\b|\b(?:run|start|perform|enable|improve) (?:a |the )?self[- ](?:evolution|improvement)\b/i;
+  return taskReview.test(text) || improve.test(text) || explicitReview.test(text);
 }
 
 function refusalReview(text) {
@@ -75,6 +87,7 @@ export function routeHook(input) {
   if (repairTriage.test(prompt) && !(routeToRefusalTriage && routeToContinuationAudit)) names.add('verify-before-claim');
   if (routeToRefusalTriage) names.add('benign-request-triage');
   if (routeToRefusalTriage && routeToContinuationAudit) names.add('continuation-audit');
+  if (names.size < 2 && requestsRetrospective(prompt)) names.add('capability-maintenance');
   for (const [name, pattern] of routes) {
     if (names.size === 2) break;
     if (pattern.test(prompt)) names.add(name);

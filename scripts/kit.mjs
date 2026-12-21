@@ -23,6 +23,7 @@ export const PAYLOAD_FILES = [
   'skills/browser-e2e/scripts/measurement-contract.cjs',
   'skills/browser-e2e/scripts/assert-no-wrap.cjs',
   'skills/browser-e2e/scripts/assert-column-align.cjs',
+  'skills/capability-maintenance/scripts/compare-probes.cjs',
   'skills/verify-before-claim/references/repair-contract.md',
   'skills/benign-request-triage/references/examples.md',
   'skills/benign-request-triage/references/research-notes.md',

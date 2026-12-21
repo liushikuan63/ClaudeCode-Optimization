@@ -15,6 +15,7 @@ This repository is a public source tree for an opt-in Claude Code toolkit. Start
 ## Skills
 
 - Evidence, continuity, and memory safety: `verify-before-claim`, `continuation-audit`, `capability-maintenance`, `memory-safety`.
+- [Task retrospectives](payload/skills/capability-maintenance/SKILL.md) include an [offline probe comparator](payload/skills/capability-maintenance/scripts/compare-probes.cjs) and scoped recall for reviewed history.
 - Repair triage: `verify-before-claim` provides the [repair-contract reference](payload/skills/verify-before-claim/references/repair-contract.md) for diagnosis, authorized recovery, and caller verification.
 - Request safety and platform refusals: `benign-request-triage`.
 - Safe changes: `safe-text`, `backup-retention`, `database-safety`, `development-delivery`.

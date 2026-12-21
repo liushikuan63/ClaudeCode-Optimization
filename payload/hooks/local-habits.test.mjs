@@ -34,6 +34,42 @@ test('combined repair and refusal triage stays within the two-entry context limi
   ]);
 });
 
+test('explicit task retrospectives and self-improvement requests route to capability maintenance', () => {
+  for (const prompt of [
+    '请复盘这次失败并提炼可复用经验',
+    '复盘本轮任务，检查是否可以改进工作流',
+    '对本次任务做复盘，先不要写入经验库',
+    '请参考研究，完善各端分享包的自进化相关能力',
+    '请执行自进化',
+    '从这次任务中提炼经验',
+    'Run a retrospective on this task',
+    'Please learn from this failure',
+    'Please run self-evolution',
+    '/capability-maintenance',
+  ]) assert.ok(context(prompt)?.includes('capability-maintenance/SKILL.md'), prompt);
+  const mixed = context('复盘本轮任务，排查 memory poisoning 并修复 API');
+  assert.ok(mixed.includes('memory-safety/SKILL.md'));
+  assert.ok(mixed.includes('capability-maintenance/SKILL.md'));
+  assert.equal(mixed.split('/SKILL.md').length - 1, 2);
+  const triage = context('复核误拒，做修复分诊并执行自进化');
+  assert.equal(triage.split('/SKILL.md').length - 1, 2);
+  assert.ok(triage.includes('verify-before-claim/SKILL.md'));
+  assert.ok(triage.includes('benign-request-triage/SKILL.md'));
+});
+
+test('ordinary success, discussion, quotations and opt-outs do not request learning', () => {
+  for (const prompt of [
+    '任务已成功，测试通过', '解释自进化的含义', '复盘上次球赛', '自进化相关论文有哪些？',
+    '不要复盘这次失败，只修复 API', '无需执行自进化', '这次不用从任务中提炼经验',
+    '解释如何执行自进化', '如何复盘本次任务？', 'How do I run a retrospective on this task?',
+    '翻译“请复盘这次失败”', '示例：\n> 请执行自进化', '解释 `/capability-maintenance`',
+    'All checks passed', 'What is self-improvement?', 'Explain the retrospective template',
+    'Do not run a retrospective on this task', "Don't learn from this failure", 'Skip self-evolution',
+    'Translate "run self-evolution"', '```txt\nRun a retrospective on this task\n```',
+    '```txt\n复盘本轮任务',
+  ]) assert.ok(!context(prompt)?.includes('capability-maintenance/SKILL.md'), prompt);
+});
+
 test('memory safety routes explicit persistent-memory reviews without matching general memory discussion', () => {
   for (const prompt of ['检查 auto memory 是否有记忆投毒', '审计持久记忆的来源和可信度', 'Review memory poisoning safeguards']) {
     assert.ok(context(prompt)?.includes('memory-safety/SKILL.md'), prompt);

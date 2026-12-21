@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased / 未发布
+
+- Route explicit task retrospectives to `capability-maintenance`. Compare same-task probes offline, validate combinations with a fresh replay, and check reviewed history for regressions and retractions.
+- 明确的任务复盘请求进入 `capability-maintenance`。离线比较同题候选、独立复测组合，跨任务复用前核对同域回归和撤回记录。
+
 ## v0.0.10 candidate (2026-12-13)
 
 ### English
