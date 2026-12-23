@@ -59,7 +59,7 @@ node .\scripts\validate.mjs
 npm test
 ```
 
-`npm run validate` checks the 66-file package allowlist, metadata for 23 skills, 24 local references, routing, verifier-tool boundaries, common credential patterns, source-machine paths, and manifest freshness. It does not run the gateway. This scan cannot prove that no secret exists; review all files before sharing.
+`npm run validate` checks the 68-file package allowlist, metadata for 23 skills, 25 local references, routing, verifier-tool boundaries, common credential patterns, source-machine paths, and manifest freshness. It does not run the gateway. This scan cannot prove that no secret exists; review all files before sharing.
 
 #### 2. Preview without writing
 
@@ -170,7 +170,7 @@ The [read-only verifier agent](payload/agents/runtime-truth-verifier.md) can ins
 
 ### Task retrospectives (unreleased)
 
-Ask “Run a retrospective on this task” or use `/capability-maintenance`. The [skill and input example](payload/skills/capability-maintenance/SKILL.md) apply the [Harness² method](https://github.com/google-research/harness2/tree/6868817518876de8fd170c6a8354daca273b6191) to a controlled replay. From the skill directory, pipe bounded JSON into `node scripts/compare-probes.cjs`. Compare a baseline and candidate workflows on the same task and checks, then replay any proposed combination. With `--recall`, supply reviewed history for the same scope, cue and suite. A regression or retraction blocks reuse. The helper returns suggestions only. Saving evidence or changing rules requires existing authorization and review.
+Ask “Run a retrospective on this task”, “Run harness self-evolution”, or use `/capability-maintenance`. The [skill and input example](payload/skills/capability-maintenance/SKILL.md) apply the [Harness² method](https://github.com/google-research/harness2/tree/6868817518876de8fd170c6a8354daca273b6191) to a controlled replay. From the skill directory, pipe bounded JSON into `node scripts/compare-probes.cjs` to compare a baseline and candidate workflows on the same task and checks, replay any proposed combination, and check reviewed history with `--recall` so a regression or retraction blocks reuse. For full recursive self-evolution checks, run `node scripts/harness-evolve.cjs` (`--audit-surface`, `--check-leakage`, `--recursion`, `--blind-select`, `--reflect`, `--library-index`, and `--selftest`) to verify 8-component surface budgets, leakage/injection tripwires, parallel/sequential recursion ledgers, SHA-1 seeded blind selection, `confounded`/`NO_ENTRY` anti-poisoning reflection, and prefix-causal experience library indexing. Both helpers are read-only and return suggestions only; saving evidence or changing rules requires existing authorization and review.
 
 ### Hook boundaries
 
@@ -192,7 +192,7 @@ After installation, open a new receiving-host session and verify trust settings,
 
 ### Verification coverage
 
-Prompt-router tests cover Chinese and English positive and negative routes for the eight Qoder triage groups, existing skill routes, refusal boundaries, and ordinary-topic controls. Adaptation tests verify source-to-host mappings, MIT attribution, memory recovery requirements, route targets, and candidate pin state. UI contract tests cover independent coverage, `PASS`, `FAIL`, `INCONCLUSIVE`, `NOT_APPLICABLE`, malformed schemas, and CLI boundaries. The ASAR helper self-test uses a bounded isolated fixture and removes it after execution. Memory-safety and installer tests cover path scoping, settings identity/content rechecks, confirmation, zero-write previews and conflicts, idempotent installation, recovery points, and interruption boundaries. Offline gateway tests cover 41 scenarios. Tests use temporary paths containing Chinese, spaces, dollar signs, apostrophes, and `&`, and execute the exact configured executable/argv.
+Prompt-router tests cover Chinese and English positive and negative routes for the eight Qoder triage groups, Harness² retrospective/self-evolution phrases, existing skill routes, refusal boundaries, and ordinary-topic controls. Offline `harness-evolve.cjs` tests cover all six analyzer modes, `--selftest`, duplicate/malformed input rejection (exit 2), and no-secret-echo guarantees. Adaptation tests verify source-to-host mappings, MIT attribution, memory recovery requirements, route targets, and candidate pin state. UI contract tests cover independent coverage, `PASS`, `FAIL`, `INCONCLUSIVE`, `NOT_APPLICABLE`, malformed schemas, and CLI boundaries. The ASAR helper self-test uses a bounded isolated fixture and removes it after execution. Memory-safety and installer tests cover path scoping, settings identity/content rechecks, confirmation, zero-write previews and conflicts, idempotent installation, recovery points, and interruption boundaries. Offline gateway tests cover 41 scenarios. Tests use temporary paths containing Chinese, spaces, dollar signs, apostrophes, and `&`, and execute the exact configured executable/argv.
 
 The GitHub Actions workflow runs the Node 22 test and package validation commands on Windows and Ubuntu for `main`, version tags, and pull requests. Permission denial and interruption are deterministic fault injections; they do not establish behavior across every OS ACL, power loss, or filesystem. Professional-project end-to-end verification remains untested.
 
@@ -267,7 +267,7 @@ node .\scripts\validate.mjs
 npm test
 ```
 
-- `npm run validate` 校验 66 个包文件白名单、23 个技能的元数据、24 条本地引用、路由清单、代理工具边界、常见凭据格式和源机器路径，并检查机器可读清单是否过期。不会运行网关。该扫描不是“绝无秘密”的证明，分享前仍应审查全部文件。
+- `npm run validate` 校验 68 个包文件白名单、23 个技能的元数据、25 条本地引用、路由清单、代理工具边界、常见凭据格式和源机器路径，并检查机器可读清单是否过期。不会运行网关。该扫描不是“绝无秘密”的证明，分享前仍应审查全部文件。
 
 ### 2. 只读预演
 
@@ -378,7 +378,7 @@ node .\scripts\install.mjs --with-recovery --apply
 
 ## 任务复盘与自进化（未发布）
 
-输入“请复盘这次失败并提炼可复用经验”或 `/capability-maintenance`。[技能与输入示例](payload/skills/capability-maintenance/SKILL.md)借鉴 [Harness²](https://github.com/google-research/harness2/tree/6868817518876de8fd170c6a8354daca273b6191)，在同一任务、同一验收集上对照基线和候选流程。进入技能目录，向 `node scripts/compare-probes.cjs` 传入 JSON，候选互补时独立复测组合。加 `--recall` 回查同范围、同信号、同套件的已核实历史，回归或撤回阻止复用。工具仅输出建议，保存证据与调整规则须核实授权并复核。
+输入“请复盘这次失败并提炼可复用经验”、“运行表面预算审计”或 `/capability-maintenance`。[技能与输入示例](payload/skills/capability-maintenance/SKILL.md)借鉴 [Harness²](https://github.com/google-research/harness2/tree/6868817518876de8fd170c6a8354daca273b6191)，在同一任务、同一验收集上对照基线和候选流程。进入技能目录，向 `node scripts/compare-probes.cjs` 传入 JSON，候选互补时独立复测组合，加 `--recall` 回查同域回归与撤回记录。执行完整的递归自进化校验时，运行 `node scripts/harness-evolve.cjs`（`--audit-surface`、`--check-leakage`、`--recursion`、`--blind-select`、`--reflect`、`--library-index` 及 `--selftest`），离线核验 8 组件表面预算、泄露/注入绊线、并行与顺序递归台账、确定性盲选、`confounded`/`NO_ENTRY` 反毒化反思以及前缀因果域经验索引。两个脚本均为只读并仅输出建议，保存证据与调整规则须核实授权并复核。
 
 ## Hook 边界
 
@@ -400,7 +400,7 @@ Qoder 适配映射覆盖八类分诊、记忆来源与归档恢复、schema v3 U
 
 ## 验证覆盖
 
-提示路由测试覆盖八类 Qoder 分诊及既有技能的中英文正负例、误拒边界和普通题材负例。适配测试核对来源到宿主映射、MIT 声明、记忆恢复要求、路由目标和待固定 pin。UI contract 测试覆盖独立 coverage、`PASS`、`FAIL`、`INCONCLUSIVE`、`NOT_APPLICABLE`、错误 schema 和 CLI 参数边界。ASAR 自测使用有界隔离夹具并在完成后清理。记忆安全和安装测试覆盖路径范围、设置身份/内容复验、确认、预演和冲突零写入、幂等安装、恢复点与中断边界。离线网关测试覆盖 41 个场景。测试使用中文、空格、美元符号、单引号和 `&` 的临时路径，直接运行生成配置中的精确 executable/argv。
+提示路由测试覆盖八类 Qoder 分诊、Harness² 复盘/自进化措辞及既有技能的中英文正负例、误拒边界和普通题材负例。离线 `harness-evolve.cjs` 测试覆盖全部 6 种校验模式、`--selftest`、重复键与畸形输入退出码 `2` 及不回显凭据边界。适配测试核对来源到宿主映射、MIT 声明、记忆恢复要求、路由目标和待固定 pin。UI contract 测试覆盖独立 coverage、`PASS`、`FAIL`、`INCONCLUSIVE`、`NOT_APPLICABLE`、错误 schema 和 CLI 参数边界。ASAR 自测使用有界隔离夹具并在完成后清理。记忆安全和安装测试覆盖路径范围、设置身份/内容复验、确认、预演和冲突零写入、幂等安装、恢复点与中断边界。离线网关测试覆盖 41 个场景。测试使用中文、空格、美元符号、单引号和 `&` 的临时路径，直接运行生成配置中的精确 executable/argv。
 
 GitHub Actions 工作流会在 `main`、版本标签和面向 `main` 的拉取请求上，分别于 Windows 与 Ubuntu 使用 Node 22 执行测试和包校验。测试中的权限拒绝和中断由确定性故障注入实现，不代表所有操作系统 ACL、断电或文件系统都已实测。专业项目端到端验证仍未覆盖。
 

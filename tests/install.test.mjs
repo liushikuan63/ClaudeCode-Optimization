@@ -57,16 +57,16 @@ function copyKit(target) {
 }
 
 test('package allowlist, frontmatter, routes and local references validate', () => {
-  assert.deepEqual(validateKit().summary, { packageFiles: 66, skills: 23, skillMarkdownFiles: 33, localReferences: 24 });
+  assert.deepEqual(validateKit().summary, { packageFiles: 68, skills: 23, skillMarkdownFiles: 33, localReferences: 25 });
 });
 
 test('asset manifests enumerate hashed install and repository assets', () => {
   const { catalog, skillsManifest } = buildAssetManifests();
-  assert.equal(catalog.counts.managedFiles, 64);
+  assert.equal(catalog.counts.managedFiles, 66);
   assert.equal(catalog.counts.skills, 23);
   assert.equal(catalog.counts.references, 10);
   assert.equal(catalog.counts.optional, 3);
-  assert.equal(catalog.counts.tests, 7);
+  assert.equal(catalog.counts.tests, 8);
   assert.deepEqual(catalog.entries.map(entry => entry.path), PACKAGE_FILES.filter(name => !ASSET_MANIFEST_FILES.includes(name)));
   assert.ok(catalog.entries.every(entry => Number.isInteger(entry.bytes) && /^[a-f0-9]{64}$/.test(entry.sha256)));
   for (const name of ['.gitignore', '.gitattributes']) {
@@ -77,6 +77,7 @@ test('asset manifests enumerate hashed install and repository assets', () => {
   assert.deepEqual(skillsManifest.skills.find(skill => skill.name === 'capability-maintenance').files, [
     'payload/skills/capability-maintenance/SKILL.md',
     'payload/skills/capability-maintenance/scripts/compare-probes.cjs',
+    'payload/skills/capability-maintenance/scripts/harness-evolve.cjs',
   ]);
   assert.deepEqual(skillsManifest.skills.find(skill => skill.name === 'development-delivery').files, [
     'payload/skills/development-delivery/SKILL.md',
@@ -452,6 +453,9 @@ test('the installed retrospective route compares documented probes and recalls s
   assert.equal(blocked.decision, 'keep-base');
   assert.equal(blocked.probes[0].blocked, true);
   assert.deepEqual(blocked.observations, []);
+  const evolveScript = path.join(path.dirname(skill), 'scripts/harness-evolve.cjs');
+  const evolveSelfTest = execFileSync(process.execPath, [evolveScript, '--selftest'], options);
+  assert.match(evolveSelfTest, /^PASS harness-evolve\.cjs --selftest \(checks=6\)\r?\n$/);
   assert.deepEqual(snapshot(root), before);
 });
 

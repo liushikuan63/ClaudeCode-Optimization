@@ -7,11 +7,11 @@
   },
   "generated": "deterministic-from-package-bytes",
   "counts": {
-    "managedFiles": 64,
+    "managedFiles": 66,
     "skills": 23,
     "references": 10,
     "optional": 3,
-    "tests": 7
+    "tests": 8
   },
   "entries": [
     {
@@ -39,22 +39,22 @@
       "path": "CHANGELOG.md",
       "category": "metadata",
       "install": "repository-only",
-      "bytes": 8199,
-      "sha256": "1bc98e3df2d3f30b95e227c36046a9a9a47799c23432f39d01da34c9b52609c8"
+      "bytes": 8998,
+      "sha256": "5608dad6d29dcffc264e0e718a50201e9899fd28d9092fdbc3c7f280673cab2b"
     },
     {
       "path": "INDEX.md",
       "category": "documentation",
       "install": "repository-only",
-      "bytes": 2785,
-      "sha256": "d621a9c3a7930a38c49b104b2bcccf2feb2470e68a68311e91a25987f994f2d7"
+      "bytes": 3043,
+      "sha256": "017a466780c7d9eed18320e764849f688a346ccde2f2aaa9d5df94d4a1c64b9d"
     },
     {
       "path": "README.md",
       "category": "documentation",
       "install": "repository-only",
-      "bytes": 51611,
-      "sha256": "8b5e7fc27115d9f76b62f731609f9aa3c71ae05ebb6f4ebf4890a89f200b3121"
+      "bytes": 52850,
+      "sha256": "4d2dd9db42c47de311a44789ef3ec6ffad979f09f1664f49999b861b84793892"
     },
     {
       "path": "notices/LICENSE-pstack.txt",
@@ -74,8 +74,8 @@
       "path": "package.json",
       "category": "metadata",
       "install": "repository-only",
-      "bytes": 973,
-      "sha256": "d0bbfdcbac1482f0b1033d6f039be8184ec5bbf01fe6c9328387586342b91389"
+      "bytes": 1003,
+      "sha256": "37d2a058b0428929e4c2bd8fdbd1da2837b9e9a060e6dfbe09a8a50b3e61ee85"
     },
     {
       "path": "payload/agents/runtime-truth-verifier.md",
@@ -109,15 +109,15 @@
       "path": "payload/hooks/local-habits.mjs",
       "category": "hook",
       "install": "default",
-      "bytes": 13967,
-      "sha256": "b8b2e49600f1ec740dd9ead9d5ed647e06c5ef87788d86c6e6e56c1ac477cf36"
+      "bytes": 15156,
+      "sha256": "750272bb4ff172bbf111d3344a78dfaef90b293d92a781f3593a218c20f78ea2"
     },
     {
       "path": "payload/hooks/local-habits.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 23070,
-      "sha256": "2864f9a5ae1d7696b9f8864fdccb43754d2c2b2abb267b294449d97a467f98c0"
+      "bytes": 24790,
+      "sha256": "76fdd5bc19ca76099236e4d4eb049390cf90239c87178e1cbcc9bc3c86eb44e0"
     },
     {
       "path": "payload/hooks/memory-safety.mjs",
@@ -235,8 +235,8 @@
       "path": "payload/skills/capability-maintenance/SKILL.md",
       "category": "skill",
       "install": "default",
-      "bytes": 7550,
-      "sha256": "e8760f5198cf52b48056f0ca6b9146a8e423662ef2f0b664f716281546fea4b8"
+      "bytes": 10321,
+      "sha256": "ddb47f1ca5e6c39bb636c4d6739b0ff2b88de411a58f06b23da728fd439aca46"
     },
     {
       "path": "payload/skills/capability-maintenance/scripts/compare-probes.cjs",
@@ -244,6 +244,13 @@
       "install": "default",
       "bytes": 9827,
       "sha256": "92450cea5d2fbea621fc062672a4eb0728be6af93227ea03d2e3d65d6fd24a5f"
+    },
+    {
+      "path": "payload/skills/capability-maintenance/scripts/harness-evolve.cjs",
+      "category": "skill",
+      "install": "default",
+      "bytes": 55985,
+      "sha256": "265abe9e9a0ab68b67965237f004661cada76c3dd50360e65386420b869e9e02"
     },
     {
       "path": "payload/skills/continuation-audit/SKILL.md",
@@ -424,8 +431,8 @@
       "path": "scripts/kit.mjs",
       "category": "tool",
       "install": "repository-only",
-      "bytes": 12861,
-      "sha256": "c95bf9c891e4662fd92b44622eeb41a3ac86d2c2bdcc73582bd4eda9fb698a77"
+      "bytes": 12958,
+      "sha256": "be2c3c3aef615c487eb3cf212bd8509fc86a3747c45d060e979c2bfcddad0cbb"
     },
     {
       "path": "scripts/validate.mjs",
@@ -442,11 +449,18 @@
       "sha256": "039998865793b9281b0a6da6ae235da54875d225dea404adb10edd6c789b46f4"
     },
     {
+      "path": "tests/harness-evolve.test.mjs",
+      "category": "test",
+      "install": "test-only",
+      "bytes": 19525,
+      "sha256": "909c1694bc9952883e8730f782a73d80f60bf6254b8e3ebbf1708d322a3d2c94"
+    },
+    {
       "path": "tests/install.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 47443,
-      "sha256": "9413dc6164f192009757115278b933bf41be3c2d1f767afe1d6e6f07102c6b24"
+      "bytes": 47787,
+      "sha256": "af4f4b0fbc4e33d78dff2825864c6ae101082179c3e780696121a0d91fe7c2ec"
     },
     {
       "path": "tests/triage-adaptation.test.mjs",

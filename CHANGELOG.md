@@ -2,8 +2,10 @@
 
 ## Unreleased / 未发布
 
-- Route explicit task retrospectives to `capability-maintenance`. Compare same-task probes offline, validate combinations with a fresh replay, and check reviewed history for regressions and retractions.
-- 明确的任务复盘请求进入 `capability-maintenance`。离线比较同题候选、独立复测组合，跨任务复用前核对同域回归和撤回记录。
+- Route explicit task retrospectives and Harness² self-evolution requests (surface budget audit, blind selection, anti-poisoning reflection, and same-task comparison) to `capability-maintenance` while keeping opt-outs, discussions, and quoted text silent.
+- Add the offline read-only `payload/skills/capability-maintenance/scripts/harness-evolve.cjs` checker (`--audit-surface`, `--check-leakage`, `--recursion`, `--blind-select`, `--reflect`, `--library-index`, and `--selftest`) alongside `compare-probes.cjs`, plus full regression tests in `tests/harness-evolve.test.mjs`.
+- 明确的任务复盘与 Harness² 自进化请求（表面预算审计、盲选候选、经验库反毒化、同题对照复盘）进入 `capability-maintenance`，同时保持显式排除、概念讨论与引用文本静默。
+- 在保留 `compare-probes.cjs` 的基础上新增离线只读校验脚本 `payload/skills/capability-maintenance/scripts/harness-evolve.cjs`（支持 `--audit-surface`、`--check-leakage`、`--recursion`、`--blind-select`、`--reflect`、`--library-index` 与 `--selftest`），并在 `tests/harness-evolve.test.mjs` 补齐 6 模式及边界回归测试。
 
 ## v0.0.10 candidate (2026-12-13)
 

@@ -42,31 +42,56 @@ test('explicit task retrospectives and self-improvement requests route to capabi
     '请参考研究，完善各端分享包的自进化相关能力',
     '请执行自进化',
     '从这次任务中提炼经验',
+    '对最终结果执行盲选候选',
+    '盲选候选',
+    '运行表面预算审计',
+    '执行经验库反毒化检查',
+    '做一次同题对照复盘',
     'Run a retrospective on this task',
     'Please learn from this failure',
     'Please run self-evolution',
+    'Run harness self-evolution on this toolkit',
+    'Run Harness² self-evolution check',
+    'Please blind select candidate from the finals',
+    'Run surface budget audit for this kit',
+    'Run experience library anti-poisoning check',
+    'Execute harness-evolve --reflect',
     '/capability-maintenance',
   ]) assert.ok(context(prompt)?.includes('capability-maintenance/SKILL.md'), prompt);
   const mixed = context('复盘本轮任务，排查 memory poisoning 并修复 API');
   assert.ok(mixed.includes('memory-safety/SKILL.md'));
   assert.ok(mixed.includes('capability-maintenance/SKILL.md'));
   assert.equal(mixed.split('/SKILL.md').length - 1, 2);
+  const harnessMixed = context('运行表面预算审计并排查 API 接口契约');
+  assert.ok(harnessMixed.includes('capability-maintenance/SKILL.md'));
+  assert.ok(harnessMixed.includes('api-contracts/SKILL.md'));
+  assert.equal(harnessMixed.split('/SKILL.md').length - 1, 2);
   const triage = context('复核误拒，做修复分诊并执行自进化');
   assert.equal(triage.split('/SKILL.md').length - 1, 2);
   assert.ok(triage.includes('verify-before-claim/SKILL.md'));
   assert.ok(triage.includes('benign-request-triage/SKILL.md'));
+  const triageHarness = context('复核误拒，做修复分诊并盲选候选');
+  assert.equal(triageHarness.split('/SKILL.md').length - 1, 2);
+  assert.ok(triageHarness.includes('verify-before-claim/SKILL.md'));
+  assert.ok(triageHarness.includes('benign-request-triage/SKILL.md'));
 });
 
 test('ordinary success, discussion, quotations and opt-outs do not request learning', () => {
   for (const prompt of [
     '任务已成功，测试通过', '解释自进化的含义', '复盘上次球赛', '自进化相关论文有哪些？',
     '不要复盘这次失败，只修复 API', '无需执行自进化', '这次不用从任务中提炼经验',
+    '不要盲选候选，直接保留基线', '跳过表面预算审计', '无需经验库反毒化', '不用同题对照复盘',
     '解释如何执行自进化', '如何复盘本次任务？', 'How do I run a retrospective on this task?',
-    '翻译“请复盘这次失败”', '示例：\n> 请执行自进化', '解释 `/capability-maintenance`',
+    '解释什么是盲选候选', '什么是表面预算审计？', '如何做经验库反毒化？', '盲选候选是什么意思？',
+    '翻译“请复盘这次失败”', '翻译“同题对照复盘”', '示例：\n> 请执行自进化', '示例：\n> 盲选候选',
+    '解释 `/capability-maintenance`', '解释 `harness self-evolution`',
     'All checks passed', 'What is self-improvement?', 'Explain the retrospective template',
+    'What is harness self-evolution?', 'Explain blind select candidate', 'How to run surface budget audit?',
     'Do not run a retrospective on this task', "Don't learn from this failure", 'Skip self-evolution',
-    'Translate "run self-evolution"', '```txt\nRun a retrospective on this task\n```',
-    '```txt\n复盘本轮任务',
+    'Do not run harness self-evolution', 'Skip blind select candidate', 'Avoid experience library anti-poisoning',
+    'Translate "run self-evolution"', 'Translate "blind select candidate"',
+    '```txt\nRun a retrospective on this task\n```', '```txt\nharness self-evolution\n```',
+    '```txt\n复盘本轮任务', '```txt\n表面预算审计',
   ]) assert.ok(!context(prompt)?.includes('capability-maintenance/SKILL.md'), prompt);
 });
 

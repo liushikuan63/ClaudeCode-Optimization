@@ -10,7 +10,7 @@
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
-    "test": "node --test payload/hooks/local-habits.test.mjs payload/hooks/memory-safety.test.mjs payload/extensions/request-recovery/gateway.test.mjs tests/asar-peek.test.cjs tests/install.test.mjs tests/triage-adaptation.test.mjs tests/ui-measurement-contract.test.cjs",
+    "test": "node --test payload/hooks/local-habits.test.mjs payload/hooks/memory-safety.test.mjs payload/extensions/request-recovery/gateway.test.mjs tests/asar-peek.test.cjs tests/harness-evolve.test.mjs tests/install.test.mjs tests/triage-adaptation.test.mjs tests/ui-measurement-contract.test.cjs",
     "validate": "node scripts/validate.mjs && node scripts/asset-manifest.mjs --check",
     "assets:write": "node scripts/asset-manifest.mjs --write",
     "assets:check": "node scripts/asset-manifest.mjs --check",

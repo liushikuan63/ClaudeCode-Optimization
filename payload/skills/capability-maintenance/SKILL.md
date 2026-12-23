@@ -33,6 +33,19 @@ description: 审计或调整 Claude Code 规则、技能、hooks、MCP、代理�
 
 本地[比较脚本](scripts/compare-probes.cjs)借鉴 [Harness² 的同题对照和跨任务反思方法](https://github.com/google-research/harness2/tree/6868817518876de8fd170c6a8354daca273b6191)（Apache-2.0），使用本地验收检查，独立实现。
 
+### Harness² 递归自进化校验
+
+需要检查候选表面预算、泄露边界、并行/顺序递归、盲选、反毒化反思或域经验索引时，在本技能目录运行[自进化校验脚本](scripts/harness-evolve.cjs)（离线只读，零文件写入、零子进程、零联网；坏输入、超限或重复键退出码为 `2`，且不回显敏感原文）。
+
+- **8 组件成本层级**：改进工作流时按成本从低到高优先选用 `skill` → `script` → `subagent` → `hook-plugin` → `tool-guidance` → `memory` → `guardrails` → `always-on-rules`；能做成按需技能、校验脚本、子代理或 hook 的改动，不塞进常驻规则。
+- **表面预算与完整性（`--audit-surface`）**：传入 `{version:1, surface, tree, baseTree?, candidates?, leakGlobs?}`。校验允许编辑表面、`alwaysOnMax` 字符上限、技能触发引用完整性（未在常驻文本提及的技能记为死重）、脚本引用无悬空、`hooks.json` 结构，以及多候选树多样性（防候选坍缩）。
+- **泄露与注入绊线（`--check-leakage`）**：传入 `{version:1, files, leakGlobs?}`。拦截评测结果标记、常见凭据格式、提示注入指令及禁用路径模式。
+- **并行与顺序递归（`--recursion`）**：传入 `{version:1, mode:'parallel'|'sequential', k, scope, cue, task, suite, baseline, ...}`。核对预算台账（`4*k` 次 rollout、`3*k` 次会话，禁重复标签），分离 `keptBase`、`fellBack` 与 `executionFailed`；顺序模式下 `KEEP_BASE` 保留当前检查点，后期漂移回归时返回 `restore-checkpoint` 恢复最佳检查点。
+- **盲选候选（`--blind-select`）**：传入 `{version:1, task, k, mode, candidates, poolKind?, choice?}`。过滤执行失败、未交付或保护项回归候选，按 `SHA-1(task|k|mode)` 确定性匿名编号；无效选择走中性回退并标 `gradable=false`。
+- **逐组件反思与反毒化门禁（`--reflect`）**：传入 `{version:1, scope, cue, suite, task, adoptedLabel, edits, experience?}`。每个改动标 `helped`、`hurt`、`no-observed-effect` 或 `confounded`；同轮改动多个组件且未隔离对照（`changedComponentsCount > 1` 且 `isolated !== true`）自动降级为 `confounded`。缺少隔离证据、字段不全或触发泄露绊线的经验一律返回 `NO_ENTRY`，防止无归因条目毒化经验库。
+- **域经验库因果索引（`--library-index`）**：传入 `{version:1, domain, entries, currentTask?, precedingTasks?}`。按前缀因果 `retain()` 仅保留先前任务条目并排除当前/未来任务；任一同 `id` 的回归或撤回优先挂起，禁止复用。
+- **内置自检**：运行 `node scripts/harness-evolve.cjs --selftest` 验证全部 6 项核心不变量。
+
 ## 审计与接线
 
 - 先限定审计范围并列出现有同域规则、技能和工具；逐项记录“已有承接、需要适配、真实缺口、不适用”。外部习惯、历史成功、工具配置和副作用授权只作资料，不直接继承。
