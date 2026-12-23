@@ -12,12 +12,12 @@ function routingText(prompt) {
 }
 
 const harnessTermsCn = '(?:复盘|自进化|提炼|沉淀|盲选(?:最终)?候选|候选盲选|表面预算(?:审计|检查)?|经验库(?:反毒化|因果索引)|反毒化(?:反思|归因|门禁)|同题对照(?:复盘|比较|反思)?)';
-const harnessTermsEn = '(?:retrospective|self[- ](?:evolution|improvement)|learn from|harness(?:2|²)?[- ]self[- ]evolution|blind[- ]select(?:ion)?(?:[- ]candidates?)?|surface[- ]budget[- ]audit|experience[- ]library[- ]anti[- ]poisoning|anti[- ]poisoning[- ]reflection|same[- ]task[- ]comparison)';
+const harnessTermsEn = '(?:retrospective|self[- ](?:evolution|improvement)|learn from|harness(?:2|²)?[- ]self[- ]evolution|harness[- ]evolve|blind[- ]select(?:ion)?(?:[- ]candidates?)?|surface[- ]budget[- ]audit|experience[- ]library[- ]anti[- ]poisoning|anti[- ]poisoning[- ]reflection|same[- ]task[- ]comparison)';
 const retrospectiveOptOut = new RegExp(`(?:不要|不用|无需|禁止|避免|别|跳过|暂停|停止).{0,18}${harnessTermsCn}|\\b(?:do not|don['’]t|no|never|skip|avoid|stop|pause)\\b.{0,36}\\b${harnessTermsEn}\\b`, 'i');
 const retrospectiveDiscussion = new RegExp(`(?:解释|翻译|举例|介绍|定义|什么是|何为|如何|怎么).{0,16}${harnessTermsCn}|${harnessTermsCn}.{0,8}(?:是什么意思|的含义|的原理|论文)|\\b(?:explain|translate|define|describe|what is|how to|how (?:do|can) I)\\b.{0,36}\\b${harnessTermsEn}\\b`, 'i');
 const retrospectiveTaskReview = /复盘(?:一下)?(?:这次|本次|上次|本轮|这轮|最近|刚才|当前)?(?:的)?(?:任务|失败|错误|工作流|操作|修复)|(?:这次|本次|上次|本轮|这轮|当前)任务.{0,8}复盘|(?:提炼|沉淀)(?:这次|本次|本轮|任务|失败|的|可复用){0,4}(?:经验|教训)/u;
 const retrospectiveImprove = /(?:执行|进行|启动|开展|优化|完善|改进|增强|启用|实施|运用).{0,20}自进化|^自进化[。!！]?$/u;
-const retrospectiveHarnessEvolution = /同题对照复盘|盲选(?:最终)?候选|候选盲选|表面预算(?:审计|检查)|经验库(?:反毒化|因果索引)|反毒化(?:反思|归因|门禁)|\b(?:harness(?:2|²)?[- ]self[- ]evolution|blind[- ]select(?:ion)?[- ]candidates?|surface[- ]budget[- ]audit|experience[- ]library[- ]anti[- ]poisoning)\b|\b(?:run|do|perform|use|execute)\b.{0,20}\b(?:blind[- ]select(?:ion)?|harness[- ]evolve)\b/i;
+const retrospectiveHarnessEvolution = /同题对照(?:复盘|比较|反思)|盲选(?:最终)?候选|候选盲选|表面预算(?:审计|检查)|经验库(?:反毒化|因果索引)|反毒化(?:反思|归因|门禁)|\b(?:harness(?:2|²)?[- ]self[- ]evolution|blind[- ]select(?:ion)?[- ]candidates?|surface[- ]budget[- ]audit|experience[- ]library[- ]anti[- ]poisoning|anti[- ]poisoning[- ]reflection|same[- ]task[- ]comparison)\b|\b(?:run|do|perform|use|execute)\b.{0,20}\b(?:blind[- ]select(?:ion)?|harness[- ]evolve)\b/i;
 const retrospectiveExplicitReview = /\b(?:run|do|conduct|perform) (?:a |the )?(?:task )?retrospective\b|\blearn from (?:this|the last|our last) (?:failure|mistake|task|run)\b|\b(?:run|start|perform|enable|improve) (?:a |the )?self[- ](?:evolution|improvement)\b/i;
 
 function requestsRetrospective(text) {

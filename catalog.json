@@ -109,15 +109,15 @@
       "path": "payload/hooks/local-habits.mjs",
       "category": "hook",
       "install": "default",
-      "bytes": 15156,
-      "sha256": "750272bb4ff172bbf111d3344a78dfaef90b293d92a781f3593a218c20f78ea2"
+      "bytes": 15251,
+      "sha256": "2e4ef7b5d0bfb370ecf0ee368adb144e82e7e326152f71d83fe621833d27a7fb"
     },
     {
       "path": "payload/hooks/local-habits.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 24790,
-      "sha256": "76fdd5bc19ca76099236e4d4eb049390cf90239c87178e1cbcc9bc3c86eb44e0"
+      "bytes": 25229,
+      "sha256": "7ed225c8a7bc85d3a8ec4fdf56a6d148af2fbc7f5d0568ca5e06641299d51881"
     },
     {
       "path": "payload/hooks/memory-safety.mjs",
@@ -249,8 +249,8 @@
       "path": "payload/skills/capability-maintenance/scripts/harness-evolve.cjs",
       "category": "skill",
       "install": "default",
-      "bytes": 55985,
-      "sha256": "265abe9e9a0ab68b67965237f004661cada76c3dd50360e65386420b869e9e02"
+      "bytes": 63809,
+      "sha256": "098a0f8333270272bd68ecffbd9c7e3180b9c9b950d804df67decfeabc5605ab"
     },
     {
       "path": "payload/skills/continuation-audit/SKILL.md",
@@ -452,8 +452,8 @@
       "path": "tests/harness-evolve.test.mjs",
       "category": "test",
       "install": "test-only",
-      "bytes": 19525,
-      "sha256": "909c1694bc9952883e8730f782a73d80f60bf6254b8e3ebbf1708d322a3d2c94"
+      "bytes": 29699,
+      "sha256": "0fa5108dbd0fe2254468e1de6d02a16537052c5571e534fefbaef0d11e08fa28"
     },
     {
       "path": "tests/install.test.mjs",

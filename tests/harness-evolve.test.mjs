@@ -533,3 +533,299 @@ test('malformed inputs, duplicate keys, forbidden keys, unknown flags and oversi
     assert.ok(!res.stderr.includes(secret));
   }
 });
+
+test('adversarial --library-index scans every entry sharing one task without overwrite or secret echo', () => {
+  const skSecret = 'sk-' + 'Q'.repeat(24);
+  const res = runRaw(['--library-index'], JSON.stringify({
+    version: 1,
+    domain: 'routing',
+    precedingTasks: ['t1'],
+    entries: [
+      {
+        task: 't1', id: 'op-poison', adoptedLabel: 'c1', component: 'skill',
+        cue: 'first row', lesson: `Leaked key ${skSecret}`, evidence: 'c1', confidence: 'high',
+      },
+      {
+        task: 't1', id: 'op-clean', adoptedLabel: 'c2', component: 'skill',
+        cue: 'second row', lesson: 'Clean second entry on same task.', evidence: 'c2', confidence: 'high',
+      },
+    ],
+  }));
+  assert.equal(res.status, 2);
+  assert.equal(res.stdout, '');
+  assert.match(res.stderr, /library-leakage-detected/);
+  assert.ok(!res.stderr.includes(skSecret));
+});
+
+test('adversarial --reflect redacts secrets in edits with or without experience and enforces cross-row confounding', () => {
+  const skSecret = 'sk-' + 'Q'.repeat(24);
+  const basePayload = {
+    version: 1,
+    scope: 'repo',
+    cue: 'routing',
+    suite: 's1',
+    task: 't1',
+    adoptedLabel: 'cand1',
+    edits: [
+      {
+        component: 'skill',
+        candidates: ['cand1'],
+        change: `Embedded token ${skSecret}`,
+        observed: `Observed token ${skSecret}`,
+        verdict: 'helped',
+      },
+    ],
+  };
+
+  for (const payload of [
+    basePayload,
+    {
+      ...basePayload,
+      experience: {
+        component: 'skill',
+        cue: 'clean cue',
+        lesson: 'Clean lesson text',
+        evidence: 'cand1 passed',
+        confidence: 'high',
+      },
+    },
+  ]) {
+    const raw = runRaw(['--reflect'], JSON.stringify(payload));
+    assert.equal(raw.status, 0, raw.stderr);
+    assert.equal(raw.stderr, '');
+    assert.ok(!raw.stdout.includes(skSecret));
+    const parsed = JSON.parse(raw.stdout);
+    assert.equal(parsed.status, 'NO_ENTRY');
+    assert.equal(parsed.reason, 'leakage-tripwire-blocked');
+    assert.equal(parsed.edits[0].change, '[REDACTED]');
+    assert.equal(parsed.edits[0].observed, '[REDACTED]');
+  }
+
+  const crossRow = runJson('--reflect', {
+    version: 1,
+    scope: 'repo',
+    cue: 'routing',
+    suite: 's1',
+    task: 't1',
+    adoptedLabel: 'cand1',
+    edits: [
+      { component: 'skill', candidates: ['cand1'], change: 'Edit skill', observed: 'Passed', verdict: 'helped' },
+      { component: 'script', candidates: ['cand1'], change: 'Edit script', observed: 'Passed', verdict: 'helped' },
+    ],
+    experience: {
+      component: 'skill',
+      cue: 'cross-row cue',
+      lesson: 'Should be blocked by cross-row confounding',
+      evidence: 'cand1 passed',
+      confidence: 'high',
+    },
+  });
+  assert.equal(crossRow.status, 'NO_ENTRY');
+  assert.equal(crossRow.reason, 'only-confounded-or-no-effect');
+  assert.equal(crossRow.edits[0].verdict, 'confounded');
+  assert.equal(crossRow.edits[0].downgradedReason, 'multi-component-unisolated');
+  assert.equal(crossRow.edits[1].verdict, 'confounded');
+  assert.equal(crossRow.edits[1].downgradedReason, 'multi-component-unisolated');
+});
+
+test('adversarial path collision, drive bypass, non-ReDoS globs and leakGlobs variants are handled safely', () => {
+  const surface = {
+    name: 'claude-kit',
+    alwaysOn: ['AGENTS.md'],
+    alwaysOnMax: 400,
+    rejectEmptyAlwaysOn: true,
+    skillDir: 'skills',
+  };
+
+  const collision = runRaw(['--audit-surface'], JSON.stringify({
+    version: 1,
+    surface,
+    tree: {
+      'AGENTS.md': 'First copy.',
+      './AGENTS.md': 'Shadow copy.',
+    },
+  }));
+  assert.equal(collision.status, 2);
+  assert.equal(collision.stdout, '');
+  assert.match(collision.stderr, /duplicate-path/);
+
+  const driveBypassSurface = runRaw(['--audit-surface'], JSON.stringify({
+    version: 1,
+    surface: { ...surface, alwaysOn: ['./C:/Windows/win.ini'] },
+    tree: { 'AGENTS.md': 'ok' },
+  }));
+  assert.equal(driveBypassSurface.status, 2);
+  assert.match(driveBypassSurface.stderr, /path-escapes-harness/);
+
+  const driveBypassTree = runJson('--audit-surface', {
+    version: 1,
+    surface,
+    tree: {
+      'AGENTS.md': 'Keep surface clean.',
+      './C:/Windows/win.ini': '[fonts]',
+      './/etc/passwd': 'root:x:0:0',
+    },
+  });
+  assert.equal(driveBypassTree.ok, false);
+  assert.ok(driveBypassTree.offSurface.includes('./C:/Windows/win.ini'));
+  assert.ok(driveBypassTree.offSurface.includes('.//etc/passwd'));
+
+  const deepGlob = '**/'.repeat(20) + 'secret.txt';
+  const start = Date.now();
+  const nonRedosMiss = runJson('--check-leakage', {
+    version: 1,
+    leakGlobs: [deepGlob],
+    files: { ['a/'.repeat(25) + 'other.txt']: 'benign' },
+  });
+  const elapsed = Date.now() - start;
+  assert.equal(nonRedosMiss.ok, true);
+  assert.ok(elapsed < 2000, `Expected linear glob evaluation, took ${elapsed}ms`);
+
+  const nonRedosHit = runJson('--check-leakage', {
+    version: 1,
+    leakGlobs: [deepGlob],
+    files: { ['a/'.repeat(25) + 'secret.txt']: 'caught' },
+  });
+  assert.equal(nonRedosHit.ok, false);
+  assert.equal(nonRedosHit.findings[0].category, 'leak-path');
+
+  const variants = runJson('--check-leakage', {
+    version: 1,
+    leakGlobs: ['grading/*.json'],
+    files: {
+      'GRADING/Report.JSON': 'upper',
+      'sub\\grading\\item.json': 'backslash',
+      '/grading/abs.json': 'leading-slash',
+      './grading/dot.json': 'leading-dot',
+      'safe/../grading/trav.json': 'traversal',
+    },
+  });
+  assert.equal(variants.ok, false);
+  assert.equal(variants.findingCount, 5);
+  assert.ok(variants.findings.some(f => f.rule === 'path-traversal'));
+});
+
+test('adversarial --recursion catches keptBase/ungraded promotion, pass-to-unknown drift and missing strictBudget ledger', () => {
+  const baseChecks = { wrap: 'fail', align: 'fail', ctrl: 'pass' };
+
+  const noLedgerStrict = runJson('--recursion', {
+    version: 1,
+    mode: 'parallel',
+    k: 2,
+    scope: 'repo',
+    cue: 'table',
+    task: 't1',
+    suite: 's1',
+    strictBudget: true,
+    baseline: { evidence: 'b0', checks: baseChecks },
+    candidates: [
+      { id: 'g1', kind: 'general', evidence: 'e1', checks: { wrap: 'pass', align: 'fail', ctrl: 'pass' } },
+    ],
+  });
+  assert.equal(noLedgerStrict.ok, false);
+  assert.equal(noLedgerStrict.status, 'partial');
+  assert.equal(noLedgerStrict.decision, 'partial-execution-failed');
+  assert.equal(noLedgerStrict.ledger.reason, 'missing-ledger');
+  assert.equal(noLedgerStrict.ledger.expectedR, 8);
+  assert.equal(noLedgerStrict.ledger.expectedP, 6);
+
+  const noFalsePromotion = runJson('--recursion', {
+    version: 1,
+    mode: 'sequential',
+    k: 2,
+    scope: 'repo',
+    cue: 'table',
+    task: 't2',
+    suite: 's1',
+    baseline: { evidence: 'b0', checks: baseChecks },
+    rounds: [
+      {
+        round: 1,
+        candidates: [{ id: 'r1c', kind: 'general', evidence: 'e1', checks: { wrap: 'pass', align: 'fail', ctrl: 'pass' }, keptBase: true }],
+        checkpoint: { id: 'cp1', evidence: 'ce1', checks: { wrap: 'pass', align: 'fail', ctrl: 'pass' }, keptBase: true },
+      },
+      {
+        round: 2,
+        candidates: [{ id: 'r2c', kind: 'domain', evidence: 'e2', checks: { wrap: 'pass', align: 'unknown', ctrl: 'pass' } }],
+        checkpoint: { id: 'cp2', evidence: 'ce2', checks: { wrap: 'pass', align: 'unknown', ctrl: 'pass' } },
+      },
+    ],
+  });
+  assert.equal(noFalsePromotion.bestCheckpoint, 'base');
+  assert.equal(noFalsePromotion.decision, 'keep-base');
+
+  const unknownDrift = runJson('--recursion', {
+    version: 1,
+    mode: 'sequential',
+    k: 2,
+    scope: 'repo',
+    cue: 'table',
+    task: 't3',
+    suite: 's1',
+    baseline: { evidence: 'b0', checks: baseChecks },
+    rounds: [
+      {
+        round: 1,
+        candidates: [{ id: 'r1c', kind: 'general', evidence: 'e1', checks: { wrap: 'pass', align: 'fail', ctrl: 'pass' } }],
+        checkpoint: { id: 'cp1', evidence: 'ce1', checks: { wrap: 'pass', align: 'fail', ctrl: 'pass' } },
+      },
+      {
+        round: 2,
+        candidates: [{ id: 'r2c', kind: 'domain', evidence: 'e2', checks: { wrap: 'unknown', align: 'pass', ctrl: 'pass' } }],
+        checkpoint: { id: 'cp2', evidence: 'ce2', checks: { wrap: 'unknown', align: 'pass', ctrl: 'pass' } },
+      },
+    ],
+  });
+  assert.equal(unknownDrift.rounds[1].driftedFromBest, true);
+  assert.equal(unknownDrift.decision, 'restore-checkpoint');
+  assert.equal(unknownDrift.selected, 'cp1');
+});
+
+test('adversarial --blind-select rejects non-boolean flags and drops leaky summaries without echo', () => {
+  for (const badCand of [
+    { label: 'c1', ok: 'true', delivered: true },
+    { label: 'c1', ok: true, delivered: 1 },
+    { label: 'c1', ok: true, delivered: true, regressed: 'false' },
+  ]) {
+    const res = runRaw(['--blind-select'], JSON.stringify({
+      version: 1, task: 't1', k: 1, mode: 'parallel', candidates: [badCand],
+    }));
+    assert.equal(res.status, 2);
+    assert.equal(res.stdout, '');
+    assert.match(res.stderr, /invalid-boolean/);
+  }
+
+  const skSecret = 'sk-' + 'Q'.repeat(24);
+  const leakyRaw = runRaw(['--blind-select'], JSON.stringify({
+    version: 1,
+    task: 't1',
+    k: 1,
+    mode: 'parallel',
+    candidates: [
+      { label: 'clean1', ok: true, delivered: true, summary: 'Clean summary' },
+      { label: 'leaky1', ok: true, delivered: true, summary: `Secret ${skSecret}` },
+    ],
+  }));
+  assert.equal(leakyRaw.status, 0, leakyRaw.stderr);
+  assert.equal(leakyRaw.stderr, '');
+  assert.ok(!leakyRaw.stdout.includes(skSecret));
+  const parsed = JSON.parse(leakyRaw.stdout);
+  assert.deepEqual(parsed.dropped, [{ label: 'leaky1', reason: 'leakage-blocked' }]);
+  assert.equal(parsed.chosenLabel, 'clean1');
+
+  const leakyWhy = runRaw(['--blind-select'], JSON.stringify({
+    version: 1,
+    task: 't1',
+    k: 1,
+    mode: 'parallel',
+    candidates: [
+      { label: 'c1', ok: true, delivered: true },
+      { label: 'c2', ok: true, delivered: true },
+    ],
+    choice: { id: 'A', why: `Contains ${skSecret}` },
+  }));
+  assert.equal(leakyWhy.status, 2);
+  assert.equal(leakyWhy.stdout, '');
+  assert.match(leakyWhy.stderr, /choice-leakage-detected/);
+  assert.ok(!leakyWhy.stderr.includes(skSecret));
+});
